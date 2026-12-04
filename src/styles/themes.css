@@ -1,0 +1,17 @@
+body {
+  background-color: var(--wallpaper-color);
+  background-image:
+    radial-gradient(ellipse at 18% 9%, rgba(107, 72, 150, 0.15), transparent 38%),
+    radial-gradient(ellipse at 88% 74%, rgba(57, 38, 91, 0.12), transparent 34%);
+}
+
+.settings-panel[open] { animation: panel-arrive 180ms ease-out both; }
+
+@keyframes panel-arrive {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel[open] { animation: none; }
+}

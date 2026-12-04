@@ -1,0 +1,4 @@
+@media (max-width: 600px) {
+  .wallpaper-layer { background-attachment: scroll; }
+  .footer { padding-top: 42px; }
+}

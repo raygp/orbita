@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --background: #100d18;
+  --surface: #191522;
+  --surface-hover: #241d31;
+  --border: rgba(210, 190, 240, 0.16);
+  --text: #f4effb;
+  --text-muted: #c0b6cd;
+  --accent: #c2a0eb;
+  --accent-soft: rgba(170, 131, 215, 0.17);
+  --wallpaper-color: #100d18;
+  --wallpaper-dim: 0.34;
+  --wallpaper-fit: cover;
+  --wallpaper-position: 50% 50%;
+  --wallpaper-image: none;
+  --grid-columns: 7;
+  --tile-width: 120px;
+  --tile-height: 116px;
+  --icon-size: 48px;
+  --grid-gap-x: 24px;
+  --grid-gap-y: 18px;
+  --grid-position-y: 34px;
+  --search-width: 600px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--wallpaper-color);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--wallpaper-color);
+  color: var(--text);
+}
+
+button, input, select { font: inherit; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+::selection { color: white; background: #73539b; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
