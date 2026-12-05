@@ -1,114 +1,50 @@
 # AGENTS.md — Órbita
 
-## Project identity
+## Identidade e princípios
 
-Órbita — Your Digital Space.
+Órbita — Your Digital Space é uma extensão de nova aba leve e focada em privacidade para Brave e Chromium com Manifest V3. Use JavaScript, HTML e CSS nativos. Não adicione frameworks, serviços remotos, telemetria ou dependências sem justificativa técnica. A extensão deve funcionar offline, exceto pela navegação solicitada pelo usuário e buscas na web.
 
-A lightweight, privacy-focused Chromium extension that replaces the new tab page with a customizable bookmark dashboard.
+## Arquitetura
 
-## Core principles
+- Separe a lógica de favoritos, aparência, configurações e armazenamento por responsabilidade.
+- Preserve os módulos existentes quando corretos; prefira alterações pequenas e testáveis.
+- Use APIs nativas do navegador e trate erros, dados ausentes e estados vazios.
+- Mantenha permissões no mínimo necessário; favoritos são somente leitura.
 
-- Keep the project lightweight and maintainable.
-- Use vanilla JavaScript, HTML and CSS.
-- Use modern JavaScript with ES modules.
-- Follow Manifest V3.
-- Avoid unnecessary dependencies and frameworks.
-- Do not introduce React, Vue or similar frameworks without explicit approval.
-- Do not use remote services for core functionality.
-- Do not add analytics, telemetry or tracking.
-- Keep the interface functional offline.
+## Favoritos
 
-## Architecture
+- A árvore do navegador é a fonte da verdade e deve ser percorrida integralmente.
+- Pastas reais dos contêineres técnicos do Chromium são categorias de nível superior; subpastas são navegáveis como subcategorias.
+- Não exiba os nomes técnicos dos contêineres e não ofereça categoria geral “Todos”.
+- Favoritos diretamente nos contêineres técnicos permanecem acessíveis pela categoria contextual “Favoritos sem pasta”, quando existirem.
+- Reabra preferencialmente a última categoria válida; se removida, selecione a primeira categoria disponível.
+- Nunca crie, exclua, renomeie, mova ou altere favoritos ou pastas do navegador.
 
-- Keep modules separated by responsibility.
-- Avoid monolithic JavaScript files.
-- Separate application logic from presentation.
-- Keep CSS organized by purpose.
-- Prefer native browser APIs.
-- Use asynchronous APIs appropriately.
-- Handle errors and empty states.
+## Interface e personalização
 
-## Bookmarks
+- Preserve o estilo minimalista espacial em preto suave, cinza frio, lavanda e roxo discreto.
+- Categorias, pesquisa e grade são centralizadas por padrão; a última linha da grade também deve permanecer centralizada.
+- Posição vertical, dimensões, espaçamentos, cores, opacidade, desfoque e papel de parede são configuráveis.
+- Wallpaper e recursos grandes ficam em IndexedDB; preferências e última categoria ficam em `chrome.storage.local`.
+- Não use imagens remotas obrigatórias nem altere o conteúdo original do wallpaper.
 
-- Browser bookmarks are the source of truth.
-- Read the complete bookmark tree.
-- Every bookmark folder must be represented as a category.
-- Preserve nested folder hierarchy.
-- Provide a general category that displays all bookmarks.
-- The extension must not create, delete, rename or move browser bookmarks.
-- Keep bookmark management inside Brave.
+## Escopo
 
-## Interface
+- Painel avançado de personalização faz parte da interface atual.
+- Exportação e importação local das configurações e do papel de parede só devem ser alteradas conforme solicitação explícita; arquivos devem ser validados antes de restaurar.
+- Não remova funcionalidades que já funcionem sem justificar a mudança.
 
-- Center categories horizontally near the top.
-- Place the search field below categories.
-- Center bookmark tiles horizontally in the main area.
-- Allow the bookmark grid position and number of columns to be customized.
-- Preserve a dark, minimal, space-inspired visual identity.
-- Avoid unnecessary animations and visual effects.
-- Ensure responsive layouts.
+## Desenvolvimento
 
-## Customization
+1. Leia esta orientação, a especificação e os arquivos envolvidos antes de editar.
+2. Confirme se a funcionalidade já existe e preserve suas decisões válidas.
+3. Explique mudanças arquiteturais relevantes em andamento.
+4. Execute os testes disponíveis e verificações pertinentes ao código alterado.
+5. Relate apenas validações realmente executadas; diferencie testes simulados de execução no navegador.
 
-Provide advanced visual customization, including:
+## Qualidade e privacidade
 
-- Grid position.
-- Number of columns.
-- Tile dimensions.
-- Icon dimensions.
-- Horizontal and vertical spacing.
-- Colors.
-- Transparency and blur.
-- Typography.
-- Wallpaper and darkening overlay.
-
-## Backup
-
-Support two backup types:
-
-1. JSON configuration backup.
-2. Complete backup containing configuration and local extension resources.
-
-The complete backup should use an optimized ZIP archive.
-
-Do not claim that extension backups include the browser profile or browser bookmarks.
-
-Validate imported files before restoring settings.
-
-## Privacy and permissions
-
-- Request only permissions required by implemented features.
-- Do not transmit bookmark data externally.
-- Do not introduce remote dependencies.
-- Store configuration locally.
-
-## Development workflow
-
-Before implementing a feature:
-
-1. Inspect the existing project structure.
-2. Read the project specification.
-3. Check whether the feature already exists.
-4. Explain significant architectural changes before making them.
-5. Implement in small, testable stages.
-6. Test the result and report what was actually verified.
-
-Do not silently change confirmed project requirements.
-
-## Code quality
-
-- Use descriptive names.
-- Avoid duplicated logic.
-- Prefer small, focused functions.
-- Comment only when comments add useful context.
-- Handle unexpected browser API responses.
-- Keep compatibility with Brave and Chromium in mind.
-
-## Communication
-
-When reporting progress:
-
-- Distinguish implemented features from planned features.
-- Report tests that actually ran.
-- Identify known limitations.
-- Do not claim successful execution without verification.
+- Use nomes descritivos e funções focadas.
+- Não transmita favoritos, preferências ou wallpapers.
+- Valide URLs antes de torná-las navegáveis e não execute protocolos inseguros.
+- Mantenha compatibilidade com Brave/Chromium MV3 e acessibilidade por teclado.

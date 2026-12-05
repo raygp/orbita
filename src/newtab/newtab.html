@@ -1,10 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d18">
-  <title>Órbita — Your Digital Space</title>
+  <title>Nova aba</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="../styles/layout.css">
   <link rel="stylesheet" href="../styles/components.css">
@@ -12,107 +13,183 @@
   <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
-  <div class="wallpaper-layer" id="wallpaper-layer" aria-hidden="true"></div>
-  <div class="wallpaper-shade" id="wallpaper-shade" aria-hidden="true"></div>
-
+  <div class="wallpaper-layer" aria-hidden="true"></div>
+  <div class="wallpaper-shade" aria-hidden="true"></div>
   <main class="orbita">
     <header class="header">
-      <div class="brand" aria-label="Órbita">
-        <span class="brand-mark" aria-hidden="true">◌</span>
-        <span class="brand-name">ÓRBITA</span>
-      </div>
-      <button class="settings-trigger component-panel" id="open-settings" type="button"
-              aria-haspopup="dialog" aria-controls="settings-panel" aria-label="Abrir configurações">
+      <button class="settings-trigger" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-panel" aria-label="Abrir configurações" title="Configurações">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm8.1 4.8 1.2.9-1.2 2.1-1.4-.5a7.7 7.7 0 0 1-1.3.8l-.2 1.5h-2.4l-.3-1.5a7.7 7.7 0 0 1-1.4-.8l-1.4.5-1.2-2.1 1.1-.9a7 7 0 0 1 0-1.6l-1.1-.9 1.2-2.1 1.4.5c.4-.3.9-.6 1.4-.8l.3-1.5h2.4l.2 1.5c.5.2 1 .5 1.3.8l1.4-.5 1.2 2.1-1.2.9a7 7 0 0 1 0 1.6Z"/></svg>
       </button>
     </header>
-
     <section class="dashboard" aria-label="Painel de favoritos">
-      <nav class="categories component-categories" id="categories"
-           aria-label="Categorias de favoritos"></nav>
-
-      <form class="search component-search" id="search-form" role="search">
+      <nav class="categories component-categories" id="categories" aria-label="Categorias de favoritos"></nav>
+      <form class="search" id="search-form" role="search">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.2 4.2"/></svg>
-        <input id="search-input" type="search" placeholder="Pesquisar na web..."
-               aria-label="Pesquisar na web" autocomplete="off">
-        <kbd>ENTER</kbd>
+        <input id="search-input" type="search" placeholder="Pesquisar na web..." aria-label="Pesquisar na web" autocomplete="off">
       </form>
-
-      <nav class="folder-navigation component-panel" id="folder-navigation"
-           aria-label="Subcategorias" aria-live="polite"></nav>
-
-      <section class="bookmark-grid" id="bookmark-grid" aria-label="Favoritos"
-               aria-live="polite" aria-busy="true">
-        <p class="empty-state">Carregando favoritos...</p>
-      </section>
+      <nav class="folder-navigation" id="folder-navigation" aria-label="Hierarquia de pastas" aria-live="polite"></nav>
+      <section class="bookmark-grid" id="bookmark-grid" aria-label="Favoritos" aria-live="polite" aria-busy="true"><p class="empty-state">Carregando favoritos...</p></section>
     </section>
-
-    <footer class="footer"><span>YOUR DIGITAL SPACE</span></footer>
   </main>
 
-  <dialog class="settings-panel component-panel" id="settings-panel" aria-labelledby="settings-title">
-    <form method="dialog" class="settings-heading">
-      <div><span class="eyebrow">ÓRBITA / PREFERÊNCIAS</span><h1 id="settings-title">Personalizar espaço</h1></div>
-      <button class="icon-button" value="close" aria-label="Fechar configurações">×</button>
-    </form>
-
+  <dialog class="settings-panel" id="settings-panel" aria-labelledby="settings-title">
+    <header class="settings-heading">
+      <div><p class="eyebrow">PREFERÊNCIAS</p><h1 id="settings-title">Personalizar espaço</h1></div>
+      <button class="icon-button" id="close-settings" type="button" aria-label="Fechar configurações" title="Fechar">×</button>
+    </header>
+    <nav class="settings-tabs" aria-label="Seções de configurações" role="tablist">
+      <button type="button" role="tab" aria-selected="true" aria-controls="settings-wallpaper" data-settings-tab="wallpaper">Papel de parede</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="settings-layout" data-settings-tab="layout">Layout</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="settings-categories" data-settings-tab="categories">Categorias</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="settings-search" data-settings-tab="search">Pesquisa</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="settings-bookmarks" data-settings-tab="bookmarks">Favoritos</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="settings-colors" data-settings-tab="colors">Cores e vidro</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="settings-panels" data-settings-tab="panels">Painel</button>
+    </nav>
     <div class="settings-content">
-      <section class="settings-section" aria-labelledby="wallpaper-title">
-        <div class="section-heading"><span class="section-index">01</span><div><h2 id="wallpaper-title">Papel de parede</h2><p>Uma imagem local para dar profundidade ao seu espaço.</p></div></div>
-        <label class="file-picker" for="wallpaper-file"><span class="file-picker-icon" aria-hidden="true">＋</span><span><strong>Escolher imagem</strong><small>O arquivo fica apenas neste dispositivo</small></span></label>
+      <section id="settings-wallpaper" class="settings-section" role="tabpanel" data-settings-section="wallpaper" aria-label="Papel de parede">
+        <div class="section-heading"><h2>Papel de parede</h2><p>Imagens são armazenadas localmente, sem conversão.</p></div>
+        <label class="file-picker" for="wallpaper-file"><span aria-hidden="true">＋</span><span><strong>Selecionar imagem</strong><small>Escolha um arquivo deste dispositivo</small></span></label>
         <input id="wallpaper-file" class="visually-hidden" type="file" accept="image/*">
-        <div class="wallpaper-actions">
-          <button class="button button-primary" id="apply-wallpaper" type="button" disabled>Aplicar prévia</button>
-          <button class="button button-quiet" id="remove-wallpaper" type="button">Remover imagem</button>
-        </div>
+        <div class="wallpaper-actions"><button class="button button-primary" id="apply-wallpaper" type="button" disabled>Aplicar prévia</button><button class="button button-quiet" id="remove-wallpaper" type="button">Remover imagem</button></div>
         <p class="control-status" id="wallpaper-status" aria-live="polite">Nenhuma imagem selecionada.</p>
-        <div class="control-grid two-columns">
+        <div class="control-grid">
           <label class="control">Enquadramento<select data-setting="wallpaper.fit"><option value="cover">Preencher (cover)</option><option value="contain">Conter (contain)</option></select></label>
-          <label class="control">Fundo alternativo<input data-setting="wallpaper.background" type="color"></label>
+          <label class="control">Cor de fundo alternativa<input data-setting="wallpaper.background" type="color"></label>
           <label class="control">Posição horizontal <output data-output="wallpaper.x"></output><input data-setting="wallpaper.x" type="range" min="0" max="100"></label>
           <label class="control">Posição vertical <output data-output="wallpaper.y"></output><input data-setting="wallpaper.y" type="range" min="0" max="100"></label>
-          <label class="control span-two">Escurecimento <output data-output="wallpaper.dim"></output><input data-setting="wallpaper.dim" type="range" min="0" max="75"></label>
+          <label class="control">Escurecimento <output data-output="wallpaper.dim"></output><input data-setting="wallpaper.dim" type="range" min="0" max="75"></label>
         </div>
+        <button class="reset-section" type="button" data-reset-section="wallpaper">Restaurar esta seção</button>
       </section>
 
-      <section class="settings-section" aria-labelledby="interface-title">
-        <div class="section-heading"><span class="section-index">02</span><div><h2 id="interface-title">Interface</h2><p>Ajuste a superfície de cada grupo de componentes.</p></div></div>
-        <label class="control">Componente<select id="appearance-target"><option value="categories">Categorias</option><option value="search">Pesquisa</option><option value="bookmarks">Cartões de favoritos</option><option value="panels">Painéis e menus</option></select></label>
-        <div class="control-grid two-columns">
-          <label class="control">Estilo<select id="component-mode"><option value="solid">Sólido</option><option value="translucent">Semitransparente</option><option value="transparent">Transparente</option><option value="custom">Personalizado</option></select></label>
-          <label class="control">Cor de fundo<input id="component-color" type="color"></label>
-          <label class="control">Opacidade <output id="component-opacity-output"></output><input id="component-opacity" type="range" min="5" max="100"></label>
-          <label class="control">Desfoque <output id="component-blur-output"></output><input id="component-blur" type="range" min="0" max="28"></label>
-          <label class="control span-two">Cor da borda<input id="component-border" type="color"></label>
-          <label class="control span-two">Arredondamento <output id="component-radius-output"></output><input id="component-radius" type="range" min="0" max="32"></label>
+      <section id="settings-layout" class="settings-section" role="tabpanel" data-settings-section="layout" aria-label="Layout e posicionamento" hidden>
+        <div class="section-heading"><h2>Layout e posicionamento</h2><p>Desloque cada grupo de forma independente. Os valores são relativos à altura da tela.</p></div>
+        <div class="control-grid">
+          <label class="control">Posição vertical das categorias <output data-output="layout.categoriesY"></output><input data-setting="layout.categoriesY" type="range" min="-30" max="50"></label>
+          <label class="control">Posição vertical da pesquisa <output data-output="layout.searchY"></output><input data-setting="layout.searchY" type="range" min="-30" max="50"></label>
+          <label class="control">Posição vertical da grade <output data-output="layout.gridY"></output><input data-setting="layout.gridY" type="range" min="-30" max="50"></label>
+          <label class="control">Colunas <output data-output="grid.columns"></output><input data-setting="grid.columns" type="range" min="1" max="12"></label>
+          <label class="control">Largura máxima da grade <output data-output="grid.maxWidth"></output><input data-setting="grid.maxWidth" type="range" min="280" max="1800" step="10"></label>
+          <label class="control">Espaçamento horizontal <output data-output="grid.gapX"></output><input data-setting="grid.gapX" type="range" min="0" max="64"></label>
+          <label class="control">Espaçamento vertical <output data-output="grid.gapY"></output><input data-setting="grid.gapY" type="range" min="0" max="64"></label>
+          <label class="control">Distribuição horizontal<select data-setting="grid.align"><option value="center">Centralizada</option><option value="space-evenly">Espaços iguais</option><option value="space-around">Espaços distribuídos</option></select></label>
         </div>
+        <button class="reset-section" type="button" data-reset-section="layout">Restaurar esta seção</button>
       </section>
 
-      <section class="settings-section" aria-labelledby="grid-title">
-        <div class="section-heading"><span class="section-index">03</span><div><h2 id="grid-title">Grade de favoritos</h2><p>Organize o Speed Dial para o seu espaço.</p></div></div>
-        <div class="control-grid two-columns">
-          <label class="control">Colunas <output data-output="grid.columns"></output><input data-setting="grid.columns" type="range" min="2" max="10"></label>
-          <label class="control">Largura dos cartões <output data-output="grid.tileWidth"></output><input data-setting="grid.tileWidth" type="range" min="88" max="190"></label>
-          <label class="control">Altura dos cartões <output data-output="grid.tileHeight"></output><input data-setting="grid.tileHeight" type="range" min="86" max="190"></label>
-          <label class="control">Tamanho dos ícones <output data-output="grid.iconSize"></output><input data-setting="grid.iconSize" type="range" min="28" max="80"></label>
-          <label class="control">Espaço horizontal <output data-output="grid.gapX"></output><input data-setting="grid.gapX" type="range" min="4" max="48"></label>
-          <label class="control">Espaço vertical <output data-output="grid.gapY"></output><input data-setting="grid.gapY" type="range" min="4" max="48"></label>
-          <label class="control span-two">Posição vertical da grade <output data-output="grid.positionY"></output><input data-setting="grid.positionY" type="range" min="0" max="180"></label>
+      <section id="settings-categories" class="settings-section" role="tabpanel" data-settings-section="categories" aria-label="Categorias" hidden>
+        <div class="section-heading"><h2>Categorias</h2><p>Ajuste a navegação e o estado selecionado.</p></div>
+        <div class="control-grid">
+          <label class="control">Fonte <output data-output="categories.fontSize"></output><input data-setting="categories.fontSize" type="range" min="9" max="22"></label>
+          <label class="control">Altura <output data-output="categories.height"></output><input data-setting="categories.height" type="range" min="28" max="68"></label>
+          <label class="control">Espaço entre categorias <output data-output="categories.gap"></output><input data-setting="categories.gap" type="range" min="0" max="24"></label>
+          <label class="control">Padding horizontal <output data-output="categories.paddingX"></output><input data-setting="categories.paddingX" type="range" min="2" max="32"></label>
+          <label class="control">Padding vertical <output data-output="categories.paddingY"></output><input data-setting="categories.paddingY" type="range" min="0" max="20"></label>
+          <label class="control">Arredondamento <output data-output="categories.radius"></output><input data-setting="categories.radius" type="range" min="0" max="40"></label>
+          <label class="control">Texto<input data-setting="categories.text" type="color"></label>
+          <label class="control">Texto selecionado<input data-setting="categories.selectedText" type="color"></label>
+          <label class="control">Fundo<input data-setting="categories.background" type="color"></label>
+          <label class="control">Fundo selecionado<input data-setting="categories.selectedBackground" type="color"></label>
+          <label class="control">Bordas<input data-setting="categories.border" type="color"></label>
+          <label class="control">Opacidade do fundo <output data-output="categories.opacity"></output><input data-setting="categories.opacity" type="range" min="0" max="100"></label>
+          <label class="control">Opacidade da borda <output data-output="categories.borderOpacity"></output><input data-setting="categories.borderOpacity" type="range" min="0" max="100"></label>
+          <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda das categorias.</small></span><input data-setting="categories.borderTransparent" type="checkbox"></label>
+          <label class="control">Desfoque <output data-output="categories.blur"></output><input data-setting="categories.blur" type="range" min="0" max="28"></label>
+          <label class="control">Estilo do fundo<select data-setting="components.categories.mode"><option value="solid">Sólido</option><option value="translucent">Semitransparente</option><option value="transparent">Transparente</option><option value="custom">Personalizado</option></select></label>
         </div>
+        <button class="reset-section" type="button" data-reset-section="categories">Restaurar esta seção</button>
       </section>
 
-      <section class="settings-section" aria-labelledby="search-settings-title">
-        <div class="section-heading"><span class="section-index">04</span><div><h2 id="search-settings-title">Pesquisa</h2><p>Escolha o mecanismo e a presença da barra.</p></div></div>
-        <div class="control-grid two-columns">
+      <section id="settings-search" class="settings-section" role="tabpanel" data-settings-section="search" aria-label="Pesquisa" hidden>
+        <div class="section-heading"><h2>Pesquisa</h2><p>A busca abre o mecanismo escolhido ao enviar com Enter.</p></div>
+        <div class="control-grid">
           <label class="control">Mecanismo<select data-setting="search.engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select></label>
-          <label class="control">Largura <output data-output="search.width"></output><input data-setting="search.width" type="range" min="320" max="900"></label>
+          <label class="control">Largura <output data-output="search.width"></output><input data-setting="search.width" type="range" min="300" max="1200" step="10"></label>
+          <label class="control">Altura <output data-output="search.height"></output><input data-setting="search.height" type="range" min="38" max="88"></label>
+          <label class="control">Fonte <output data-output="search.fontSize"></output><input data-setting="search.fontSize" type="range" min="10" max="24"></label>
+          <label class="control">Ícone <output data-output="search.iconSize"></output><input data-setting="search.iconSize" type="range" min="12" max="36"></label>
+          <label class="control">Espaçamento interno <output data-output="search.padding"></output><input data-setting="search.padding" type="range" min="6" max="36"></label>
+          <label class="control">Arredondamento <output data-output="search.radius"></output><input data-setting="search.radius" type="range" min="0" max="40"></label>
+          <label class="control">Fundo<input data-setting="search.background" type="color"></label>
+          <label class="control">Borda<input data-setting="search.border" type="color"></label>
+          <label class="control">Texto<input data-setting="search.text" type="color"></label>
+          <label class="control">Placeholder<input data-setting="search.placeholder" type="color"></label>
+          <label class="control">Ícone<input data-setting="search.icon" type="color"></label>
+          <label class="control">Opacidade <output data-output="search.opacity"></output><input data-setting="search.opacity" type="range" min="0" max="100"></label>
+          <label class="control">Opacidade da borda <output data-output="search.borderOpacity"></output><input data-setting="search.borderOpacity" type="range" min="0" max="100"></label>
+          <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda da pesquisa.</small></span><input data-setting="search.borderTransparent" type="checkbox"></label>
+          <label class="control">Desfoque <output data-output="search.blur"></output><input data-setting="search.blur" type="range" min="0" max="28"></label>
+          <label class="control">Estilo do fundo<select data-setting="components.search.mode"><option value="solid">Sólido</option><option value="translucent">Semitransparente</option><option value="transparent">Transparente</option><option value="custom">Personalizado</option></select></label>
         </div>
-        <label class="toggle-control"><span><strong>Mostrar pesquisa</strong><small>Exibe a barra abaixo das categorias.</small></span><input data-setting="search.visible" type="checkbox"></label>
+        <label class="toggle-control"><span><strong>Mostrar barra de pesquisa</strong><small>Oculta ou exibe a pesquisa na página inicial.</small></span><input data-setting="search.visible" type="checkbox"></label>
+        <button class="reset-section" type="button" data-reset-section="search">Restaurar esta seção</button>
+      </section>
+
+      <section id="settings-bookmarks" class="settings-section" role="tabpanel" data-settings-section="bookmarks" aria-label="Favoritos" hidden>
+        <div class="section-heading"><h2>Cartões de favoritos</h2><p>Ícones preservam a proporção e usam o favicon local do navegador.</p></div>
+        <div class="control-grid">
+          <label class="control">Largura <output data-output="bookmarks.width"></output><input data-setting="bookmarks.width" type="range" min="76" max="220"></label>
+          <label class="control">Altura <output data-output="bookmarks.height"></output><input data-setting="bookmarks.height" type="range" min="76" max="220"></label>
+          <label class="control">Tamanho do favicon <output data-output="bookmarks.iconSize"></output><input data-setting="bookmarks.iconSize" type="range" min="24" max="96"></label>
+          <label class="control">Tamanho do nome <output data-output="bookmarks.fontSize"></output><input data-setting="bookmarks.fontSize" type="range" min="9" max="20"></label>
+          <label class="control">Espaço entre ícone e nome <output data-output="bookmarks.itemGap"></output><input data-setting="bookmarks.itemGap" type="range" min="0" max="28"></label>
+          <label class="control">Padding <output data-output="bookmarks.padding"></output><input data-setting="bookmarks.padding" type="range" min="0" max="28"></label>
+          <label class="control">Arredondamento <output data-output="bookmarks.radius"></output><input data-setting="bookmarks.radius" type="range" min="0" max="40"></label>
+          <label class="control">Texto<input data-setting="bookmarks.text" type="color"></label>
+          <label class="control">Fundo<input data-setting="bookmarks.background" type="color"></label>
+          <label class="control">Borda<input data-setting="bookmarks.border" type="color"></label>
+          <label class="control">Destaque<input data-setting="bookmarks.accent" type="color"></label>
+          <label class="control">Opacidade <output data-output="bookmarks.opacity"></output><input data-setting="bookmarks.opacity" type="range" min="0" max="100"></label>
+          <label class="control">Opacidade da borda <output data-output="bookmarks.borderOpacity"></output><input data-setting="bookmarks.borderOpacity" type="range" min="0" max="100"></label>
+          <label class="toggle-control"><span><strong>Bordas transparentes</strong><small>Oculta as bordas dos cartões.</small></span><input data-setting="bookmarks.borderTransparent" type="checkbox"></label>
+          <label class="control">Desfoque <output data-output="bookmarks.blur"></output><input data-setting="bookmarks.blur" type="range" min="0" max="28"></label>
+          <label class="control">Estilo do fundo<select data-setting="components.bookmarks.mode"><option value="solid">Sólido</option><option value="translucent">Semitransparente</option><option value="transparent">Transparente</option><option value="custom">Personalizado</option></select></label>
+        </div>
+        <button class="reset-section" type="button" data-reset-section="bookmarks">Restaurar esta seção</button>
+      </section>
+
+      <section id="settings-colors" class="settings-section" role="tabpanel" data-settings-section="colors" aria-label="Cores e transparência" hidden>
+        <div class="section-heading"><h2>Cores gerais</h2><p>As cores de cada componente são independentes.</p></div>
+        <div class="control-grid">
+          <label class="control">Texto principal<input data-setting="colors.text" type="color"></label>
+          <label class="control">Texto secundário<input data-setting="colors.muted" type="color"></label>
+          <label class="control">Destaques<input data-setting="colors.accent" type="color"></label>
+        </div>
+        <div class="section-heading subheading"><h2>Cores e vidro do painel</h2><p>Opacidade de fundo e de borda possuem controles separados.</p></div>
+        <div class="control-grid">
+          <label class="control">Fundo<input data-setting="colors.panels.background" type="color"></label>
+          <label class="control">Texto<input data-setting="colors.panels.text" type="color"></label>
+          <label class="control">Bordas<input data-setting="colors.panels.border" type="color"></label>
+          <label class="control">Controles<input data-setting="colors.panels.control" type="color"></label>
+          <label class="control">Destaques<input data-setting="colors.panels.accent" type="color"></label>
+          <label class="control">Opacidade do painel <output data-output="colors.panels.opacity"></output><input data-setting="colors.panels.opacity" type="range" min="0" max="100"></label>
+          <label class="control">Opacidade da borda <output data-output="colors.panels.borderOpacity"></output><input data-setting="colors.panels.borderOpacity" type="range" min="0" max="100"></label>
+          <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda do painel.</small></span><input data-setting="colors.panels.borderTransparent" type="checkbox"></label>
+          <label class="control">Desfoque <output data-output="colors.panels.blur"></output><input data-setting="colors.panels.blur" type="range" min="0" max="32"></label>
+        </div>
+        <p class="control-status">Categorias, pesquisa e favoritos mantêm cores, opacidade e desfoque independentes nas respectivas seções.</p>
+        <button class="reset-section" type="button" data-reset-section="colors">Restaurar cores padrão</button>
+      </section>
+
+      <section id="settings-panels" class="settings-section" role="tabpanel" data-settings-section="panels" aria-label="Aparência do painel" hidden>
+        <div class="section-heading"><h2>Aparência do painel</h2><p>Camada lavanda e translúcida sobre o papel de parede.</p></div>
+        <div class="control-grid">
+          <label class="control">Estilo do fundo<select data-setting="components.panels.mode"><option value="solid">Sólido</option><option value="translucent">Semitransparente</option><option value="transparent">Transparente</option><option value="custom">Personalizado</option></select></label>
+          <label class="control">Arredondamento <output data-output="components.panels.radius"></output><input data-setting="components.panels.radius" type="range" min="0" max="40"></label>
+        </div>
+        <button class="reset-section" type="button" data-reset-section="panels">Restaurar esta seção</button>
+        <div class="section-heading subheading"><h2>Arquivo de configurações</h2><p>Exporta e restaura preferências e o papel de parede original em um arquivo JSON local.</p></div>
+        <div class="wallpaper-actions">
+          <button class="button" id="export-settings" type="button">Exportar configurações</button>
+          <button class="button" id="import-settings" type="button">Importar arquivo</button>
+          <input id="settings-file" class="visually-hidden" type="file" accept=".json,application/json">
+        </div>
+        <p class="control-status" id="settings-transfer-status" aria-live="polite"></p>
       </section>
     </div>
-    <p class="settings-save-status" id="settings-save-status" aria-live="polite">Alterações salvas neste dispositivo.</p>
+    <footer class="settings-footer"><span id="settings-save-status" aria-live="polite">Alterações salvas neste dispositivo.</span><button class="reset-all" id="reset-all-settings" type="button">Restaurar todas as configurações</button></footer>
   </dialog>
-
   <script type="module" src="newtab.js"></script>
 </body>
 </html>

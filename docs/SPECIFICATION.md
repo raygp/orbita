@@ -1,135 +1,85 @@
-# Órbita — Technical Specification
+# Órbita — Especificação técnica
 
-**Product:** Órbita  
-**Tagline:** Your Digital Space  
-**Type:** Chromium / Brave browser extension  
-**Version:** 0.1.0  
-**Status:** Initial specification
+**Versão:** 0.1.0 · **Plataforma:** Brave e Chromium com Manifest V3 · **Idioma atual:** português
 
----
+## 1. Visão geral
 
-## 1. Overview
+Órbita substitui a nova aba por uma página de favoritos inspirada na organização de Speed Dial. A identidade própria combina papel de parede local, preto suave, cinza frio, lavanda e roxo discreto. A extensão permanece leve, local e sem telemetria.
 
-Órbita is a lightweight and customizable new tab extension for Chromium-based browsers.
+## 2. Estrutura visual
 
-Its purpose is to provide a visually organized and personalized bookmark dashboard, inspired by Vivaldi's Speed Dial.
+- Papel de parede local ocupa a área da página inteira, com cor alternativa, enquadramento, posição e escurecimento ajustáveis.
+- Um botão discreto de configurações fica no canto superior direito.
+- Categorias ficam centralizadas perto do topo; pesquisa centralizada logo abaixo; cartões formam uma grade centralizada e compacta.
+- O visual pode usar transparência e desfoque moderados sem sacrificar contraste e foco visível.
+- Não exibir marca decorativa no canto superior esquerdo, slogan/identificação no rodapé, categoria repetida abaixo da pesquisa nem indicação “ENTER”.
 
-The interface should combine bookmark navigation, web search and advanced visual customization in a minimal, space-inspired environment.
+## 3. Favoritos e navegação
 
-## 2. Product objectives
+### 3.1 Fonte e categorias
 
-- Replace the browser's default new tab page.
-- Display bookmarks as visual tiles.
-- Organize bookmarks through their original folder hierarchy.
-- Provide advanced interface customization.
-- Support local configuration backups.
-- Maintain low resource consumption.
-- Preserve user privacy.
+- A árvore retornada pela API de favoritos do navegador é a única fonte de dados.
+- As pastas reais diretamente contidas nos contêineres técnicos do Chromium são categorias de nível superior, inclusive em todos os contêineres encontrados.
+- Os contêineres técnicos não aparecem como categorias.
+- Não existe categoria geral “Todos” nem equivalente geral.
+- Favoritos diretamente nos contêineres técnicos são apresentados em “Favoritos sem pasta”, somente quando existem.
+- Subpastas permanecem navegáveis com indicação contextual da hierarquia; cada pasta exibe seus favoritos diretos.
+- Ao abrir uma nova aba, restaurar a última categoria válida. Se ela não existir, escolher a primeira categoria real, ou a categoria de favoritos sem pasta quando for a única opção. Sem pastas ou favoritos, apresentar estado vazio.
+- Pastas vazias e títulos ausentes possuem rótulos/estados claros. Atualizações da árvore do navegador refletem-se na página.
 
-## 3. Target environment
+### 3.2 Somente leitura
 
-- Primary browser: Brave.
-- Compatibility target: Chromium-based browsers supporting Manifest V3.
-- Operating system: Linux initially.
-- Interface language: Portuguese initially, with potential internationalization.
+Órbita nunca cria, exclui, renomeia, move ou altera favoritos e pastas do navegador.
 
-## 4. Interface structure
+### 3.3 Favicons e navegação
 
-The main page must follow this visual hierarchy:
+- Priorizar o favicon mantido localmente pelo navegador usando o esquema interno de favicon disponível em Chromium/Brave, sem fallback remoto.
+- Preservar proporções com `object-fit: contain`; mostrar inicial do título apenas quando a imagem falhar.
+- Somente URLs HTTP, HTTPS, FTP e arquivo podem gerar cartões navegáveis; nenhum protocolo de script é executado.
 
-1. Brand identity.
-2. Bookmark categories, centered horizontally near the top.
-3. Search field immediately below categories.
-4. Bookmark grid in the main area.
-5. Remaining space kept visually uncluttered.
+## 4. Pesquisa
 
-### 4.1 Visual identity
+A barra aceita texto e envia com Enter ao mecanismo configurado. Google é o padrão; Bing e DuckDuckGo estão disponíveis. A pesquisa pode ser ocultada e a largura, altura, tipografia, ícone, cores e superfície são configuráveis. Não mostrar uma legenda “ENTER”.
 
-- Dark appearance.
-- Purple and black as primary colors.
-- Space-inspired wallpaper.
-- Minimal and restrained visual effects.
-- Clean typography.
-- Consistent spacing and alignment.
+## 5. Personalização
 
-### 4.2 Bookmark tiles
+O painel de preferências apresenta navegação por seções: Papel de parede; Layout; Categorias; Pesquisa; Favoritos; Cores e vidro; Painel.
 
-Each bookmark tile should support:
+### 5.1 Papel de parede
 
-- Automatically obtained website icon.
-- Bookmark title.
-- Website navigation.
-- Consistent dimensions.
-- Configurable grid spacing.
+- Selecionar arquivo local e visualizar antes de aplicar; substituir ou remover a imagem.
+- Ajustar `cover`/`contain`, posições X/Y, escurecimento e cor alternativa.
+- Guardar o Blob original em IndexedDB, sem conversão com perda; guardar preferências em `chrome.storage.local`.
+- Falhas de decodificação, quota, leitura e escrita devem ser comunicadas sem perder a imagem previamente aplicada.
 
-### 4.3 Responsive grid
+### 5.2 Layout e componentes
 
-- Horizontally centered.
-- Adjustable number of columns.
-- Configurable tile dimensions.
-- Configurable horizontal and vertical spacing.
-- Configurable vertical position.
+- Posições verticais independentes para categorias, pesquisa e grade são deslocamentos relativos à altura da janela.
+- Configurar colunas, largura máxima, distribuição horizontal, dimensão dos cartões, gaps X/Y e alinhamento central das linhas incompletas.
+- Categorias: fonte, altura, espaçamento, paddings, arredondamento, cores normal/selecionada, opacidade, borda e desfoque.
+- Pesquisa: largura, altura, fonte, ícone, padding, raio, fundo, borda, texto, placeholder, opacidade e desfoque.
+- Favoritos: largura, altura, favicon, texto, espaçamento, padding, raio, cores, opacidade e desfoque.
+- Categorias, pesquisa, cartões e painéis aceitam superfícies sólida, semitransparente, transparente ou personalizada.
+- Cores são independentes entre componentes. A aparência do painel inclui fundo, texto, borda, controles, destaque, opacidade e blur.
+- Cada seção pode voltar aos padrões. A restauração geral exige confirmação e mantém o Blob do wallpaper; explica que suas preferências visuais voltam aos padrões.
+- A opacidade de borda é independente para categorias, pesquisa, cartões e painel; cada componente também oferece uma opção direta para ocultar sua borda.
+- O painel permite exportar/importar um arquivo JSON local versionado com as preferências e os bytes originais do papel de parede. A importação valida formato e imagem, pede confirmação e substitui configurações e wallpaper locais; nenhum dado é enviado pela rede.
 
-## 5. Bookmark organization
+## 6. Persistência e privacidade
 
-The browser bookmark tree is the source of truth.
+- `chrome.storage.local`: preferências e última categoria.
+- IndexedDB: Blob do wallpaper.
+- Nenhum dado de favorito, configuração ou imagem é transmitido a serviços externos. Arquivos de configurações são gerados e lidos localmente.
+- A permissão `bookmarks` é usada somente para leitura; `storage` persiste preferências.
 
-### 5.1 Categories
+## 7. Compatibilidade e desempenho
 
-- Every bookmark folder must become a category.
-- All bookmark folders must be considered, not only the bookmark bar.
-- Nested folders must preserve their hierarchy.
-- Subcategories must remain accessible.
-- A general category named "All" must display all bookmarks.
+- Manifest V3 em Brave e Chromium.
+- JavaScript/HTML/CSS nativos, sem framework ou dependência externa.
+- `backdrop-filter` é aprimoramento progressivo com fundos opacos alternativos.
+- Imagens de wallpaper são carregadas por Blob URL local e validadas antes de aplicar.
+- Layout adapta-se a larguras menores, respeita redução de movimento e evita rolagem horizontal.
 
-### 5.2 Bookmark management
+## 8. Escopo não incluído
 
-Órbita is read-only regarding browser bookmarks.
-
-The extension must not:
-
-- Create bookmarks.
-- Delete bookmarks.
-- Rename bookmarks.
-- Move bookmarks.
-- Modify bookmark folder structure.
-
-These operations remain under the browser's native bookmark manager.
-
-### 5.3 Synchronization
-
-The extension should reflect changes made to browser bookmarks without requiring manual reconstruction of the interface.
-
-## 6. Search
-
-Provide a search field below the categories.
-
-The search feature should support:
-
-- Web searches.
-- Configurable search engine.
-- A default search engine.
-- Keyboard navigation and submission.
-
-The default search provider remains to be decided.
-
-## 7. Advanced customization
-
-Provide a settings interface with the following options:
-
-### Layout
-
-- Number of columns.
-- Tile width and height.
-- Icon size.
-- Horizontal spacing.
-- Vertical spacing.
-- Grid vertical position.
-- Category spacing.
-
-### Appearance
-
-- Background color.
-- Primary and secondary colors.
-- Text colors.
-- Transparency
+A extensão não altera a transparência da barra de abas ou endereço do navegador.

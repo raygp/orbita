@@ -1,74 +1,151 @@
 export const SETTINGS_KEY = "orbita.settings.v1";
+const BACKUP_FORMAT = "orbita-settings";
+const BACKUP_VERSION = 1;
 
 export const DEFAULT_SETTINGS = Object.freeze({
   wallpaper: { fit: "cover", x: 50, y: 50, dim: 34, background: "#100d18", enabled: false },
-  components: {
-    categories: { mode: "transparent", opacity: 40, blur: 12, color: "#100d18", border: "#bda5dc", radius: 24 },
-    search: { mode: "translucent", opacity: 68, blur: 18, color: "#100d18", border: "#bda5dc", radius: 18 },
-    bookmarks: { mode: "transparent", opacity: 30, blur: 12, color: "#100d18", border: "#bda5dc", radius: 18 },
-    panels: { mode: "translucent", opacity: 94, blur: 24, color: "#171321", border: "#bda5dc", radius: 20 }
+  layout: { categoriesY: 0, searchY: 0, gridY: 0 },
+  categories: {
+    fontSize: 12, height: 38, gap: 5, paddingX: 15, paddingY: 8, radius: 40,
+    text: "#e9e4ef", selectedText: "#ffffff", background: "#100d18", selectedBackground: "#81728f",
+    border: "#d8cce3", opacity: 38, borderOpacity: 28, borderTransparent: false, blur: 10
   },
-  grid: { columns: 7, tileWidth: 120, tileHeight: 116, iconSize: 48, gapX: 24, gapY: 18, positionY: 34 },
-  search: { engine: "google", width: 600, visible: true }
+  search: {
+    engine: "google", visible: true, width: 600, height: 54, fontSize: 14, iconSize: 19,
+    padding: 18, radius: 18, background: "#100d18", border: "#d8cce3", text: "#ffffff",
+    placeholder: "#c4bdcc", icon: "#cbb6df", opacity: 62, borderOpacity: 32, borderTransparent: false, blur: 16
+  },
+  bookmarks: {
+    width: 120, height: 116, iconSize: 48, fontSize: 11, itemGap: 12, padding: 8,
+    radius: 16, text: "#ffffff", background: "#100d18", border: "#d8cce3",
+    accent: "#cbb6df", opacity: 26, borderOpacity: 24, borderTransparent: false, blur: 10
+  },
+  grid: { columns: 7, maxWidth: 1120, gapX: 24, gapY: 18, align: "center" },
+  colors: {
+    text: "#f4effb", muted: "#c0b6cd", accent: "#c2a0eb",
+    panels: { background: "#171321", text: "#f4effb", border: "#d8cce3", control: "#24202b", accent: "#b9a0cd", opacity: 93, borderOpacity: 30, borderTransparent: false, blur: 22 }
+  },
+  components: {
+    categories: { mode: "custom", radius: 24 },
+    search: { mode: "custom", radius: 18 },
+    bookmarks: { mode: "custom", radius: 16 },
+    panels: { mode: "custom", radius: 20 }
+  }
 });
 
-const modes = new Set(["solid", "translucent", "transparent", "custom"]);
-const fits = new Set(["cover", "contain"]);
-const engines = new Set(["google", "bing", "duckduckgo"]);
+const MODES = new Set(["solid", "translucent", "transparent", "custom"]);
+const FITS = new Set(["cover", "contain"]);
+const ENGINES = new Set(["google", "bing", "duckduckgo"]);
+const ALIGNMENTS = new Set(["center", "space-evenly", "space-around"]);
+const COLOR = /^#[\da-f]{6}$/i;
 
-function boundedNumber(value, fallback, min, max) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+function bounded(value, fallback, min, max) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 }
 
-function validColor(value, fallback) {
-  return typeof value === "string" && /^#[\da-f]{6}$/i.test(value) ? value : fallback;
+function color(value, fallback) {
+  return typeof value === "string" && COLOR.test(value) ? value : fallback;
+}
+
+function group(input, defaults, ranges = {}) {
+  const result = {};
+  for (const [key, fallback] of Object.entries(defaults)) {
+    if (typeof fallback === "number") {
+      const [min, max] = ranges[key] || [0, 100];
+      result[key] = bounded(input?.[key], fallback, min, max);
+    } else if (typeof fallback === "boolean") {
+      result[key] = input?.[key] === true;
+    } else {
+      result[key] = color(input?.[key], fallback);
+    }
+  }
+  return result;
 }
 
 export function normalizeSettings(value = {}) {
   const source = value && typeof value === "object" ? value : {};
-  const wallpaper = source.wallpaper || {};
-  const grid = source.grid || {};
-  const search = source.search || {};
-  const components = source.components || {};
-  const normalized = structuredClone(DEFAULT_SETTINGS);
+  const defaults = DEFAULT_SETTINGS;
+  const normalized = structuredClone(defaults);
+  const legacyComponents = source.components || {};
+  const legacyCategory = legacyComponents.categories || {};
+  const legacySearch = legacyComponents.search || {};
+  const legacyBookmarks = legacyComponents.bookmarks || {};
+  const legacyPanels = legacyComponents.panels || {};
 
   normalized.wallpaper = {
-    fit: fits.has(wallpaper.fit) ? wallpaper.fit : DEFAULT_SETTINGS.wallpaper.fit,
-    x: boundedNumber(wallpaper.x, 50, 0, 100),
-    y: boundedNumber(wallpaper.y, 50, 0, 100),
-    dim: boundedNumber(wallpaper.dim, 34, 0, 75),
-    background: validColor(wallpaper.background, DEFAULT_SETTINGS.wallpaper.background),
-    enabled: wallpaper.enabled === true
+    fit: FITS.has(source.wallpaper?.fit) ? source.wallpaper.fit : defaults.wallpaper.fit,
+    x: bounded(source.wallpaper?.x, 50, 0, 100),
+    y: bounded(source.wallpaper?.y, 50, 0, 100),
+    dim: bounded(source.wallpaper?.dim, 34, 0, 75),
+    background: color(source.wallpaper?.background, defaults.wallpaper.background),
+    enabled: source.wallpaper?.enabled === true
+  };
+  normalized.layout = {
+    categoriesY: bounded(source.layout?.categoriesY, 0, -30, 50),
+    searchY: bounded(source.layout?.searchY, 0, -30, 50),
+    gridY: bounded(source.layout?.gridY ?? (Number.isFinite(Number(source.grid?.positionY)) ? Number(source.grid.positionY) / 9 : undefined), 0, -30, 50)
   };
 
-  for (const key of Object.keys(normalized.components)) {
-    const item = components[key] || {};
-    const defaults = DEFAULT_SETTINGS.components[key];
-    normalized.components[key] = {
-      mode: modes.has(item.mode) ? item.mode : defaults.mode,
-      opacity: boundedNumber(item.opacity, defaults.opacity, 5, 100),
-      blur: boundedNumber(item.blur, defaults.blur, 0, 28),
-      color: validColor(item.color, defaults.color),
-      border: validColor(item.border, defaults.border),
-      radius: boundedNumber(item.radius, defaults.radius, 0, 32)
+  normalized.categories = group({
+    background: legacyCategory.color, border: legacyCategory.border, opacity: legacyCategory.opacity,
+    borderOpacity: legacyCategory.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyCategory.blur,
+    radius: legacyCategory.radius, ...source.categories
+  }, defaults.categories, {
+    fontSize: [9, 22], height: [28, 68], gap: [0, 24], paddingX: [2, 32], paddingY: [0, 20],
+    radius: [0, 40], opacity: [0, 100], borderOpacity: [0, 100], blur: [0, 28]
+  });
+  normalized.search = {
+    ...group({
+      width: source.search?.width, background: legacySearch.color, border: legacySearch.border,
+      opacity: legacySearch.opacity, borderOpacity: legacySearch.mode === "transparent" ? 42 : 72, borderTransparent: false,
+      blur: legacySearch.blur, radius: legacySearch.radius, ...source.search
+    }, defaults.search, {
+      width: [300, 1200], height: [38, 88], fontSize: [10, 24], iconSize: [12, 36],
+      padding: [6, 36], radius: [0, 40], opacity: [0, 100], borderOpacity: [0, 100], blur: [0, 28]
+    }),
+    engine: ENGINES.has(source.search?.engine) ? source.search.engine : "google",
+    visible: source.search?.visible !== false
+  };
+  normalized.bookmarks = group({
+    width: source.bookmarks?.width ?? source.grid?.tileWidth,
+    height: source.bookmarks?.height ?? source.grid?.tileHeight,
+    iconSize: source.bookmarks?.iconSize ?? source.grid?.iconSize,
+    background: legacyBookmarks.color, border: legacyBookmarks.border, opacity: legacyBookmarks.opacity,
+    borderOpacity: legacyBookmarks.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyBookmarks.blur,
+    radius: legacyBookmarks.radius, ...source.bookmarks
+  }, defaults.bookmarks, {
+    width: [76, 220], height: [76, 220], iconSize: [24, 96], fontSize: [9, 20], itemGap: [0, 28],
+    padding: [0, 28], radius: [0, 40], opacity: [0, 100], borderOpacity: [0, 100], blur: [0, 28]
+  });
+  normalized.grid = {
+    columns: bounded(source.grid?.columns, defaults.grid.columns, 1, 12),
+    maxWidth: bounded(source.grid?.maxWidth, defaults.grid.maxWidth, 280, 1800),
+    gapX: bounded(source.grid?.gapX, defaults.grid.gapX, 0, 64),
+    gapY: bounded(source.grid?.gapY, defaults.grid.gapY, 0, 64),
+    align: ALIGNMENTS.has(source.grid?.align) ? source.grid.align : "center"
+  };
+  normalized.colors = {
+    text: color(source.colors?.text, defaults.colors.text),
+    muted: color(source.colors?.muted, defaults.colors.muted),
+    accent: color(source.colors?.accent, defaults.colors.accent),
+    panels: {
+      ...group({
+        background: legacyPanels.color, border: legacyPanels.border, opacity: legacyPanels.opacity,
+        borderOpacity: legacyPanels.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyPanels.blur,
+        ...source.colors?.panels
+      }, defaults.colors.panels, { opacity: [0, 100], borderOpacity: [0, 100], blur: [0, 32] }),
+      control: color(source.colors?.panels?.control, defaults.colors.panels.control)
+    }
+  };
+  normalized.components = {};
+  for (const [name, defaultsForComponent] of Object.entries(defaults.components)) {
+    const current = source.components?.[name] || {};
+    normalized.components[name] = {
+      mode: MODES.has(current.mode) ? current.mode : defaultsForComponent.mode,
+      radius: bounded(current.radius, defaultsForComponent.radius, 0, 40)
     };
   }
-
-  normalized.grid = {
-    columns: boundedNumber(grid.columns, 7, 2, 10),
-    tileWidth: boundedNumber(grid.tileWidth, 120, 88, 190),
-    tileHeight: boundedNumber(grid.tileHeight, 116, 86, 190),
-    iconSize: boundedNumber(grid.iconSize, 48, 28, 80),
-    gapX: boundedNumber(grid.gapX, 24, 4, 48),
-    gapY: boundedNumber(grid.gapY, 18, 4, 48),
-    positionY: boundedNumber(grid.positionY, 34, 0, 180)
-  };
-  normalized.search = {
-    engine: engines.has(search.engine) ? search.engine : "google",
-    width: boundedNumber(search.width, 600, 320, 900),
-    visible: search.visible !== false
-  };
   return normalized;
 }
 
@@ -78,54 +155,117 @@ export async function loadSettings() {
 }
 
 export async function saveSettings(settings) {
-  await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+  await chrome.storage.local.set({ [SETTINGS_KEY]: normalizeSettings(settings) });
 }
 
-function rgba(hex, alpha) {
+function encodeBase64(bytes) {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+export async function createSettingsBackup(settings, wallpaper = null) {
+  let wallpaperData = null;
+  if (wallpaper instanceof Blob) {
+    if (!wallpaper.type.startsWith("image/")) throw new TypeError("O papel de parede não é uma imagem válida.");
+    wallpaperData = { type: wallpaper.type, base64: encodeBase64(new Uint8Array(await wallpaper.arrayBuffer())) };
+  }
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    settings: normalizeSettings(settings),
+    wallpaper: wallpaperData
+  };
+}
+
+export function parseSettingsBackup(contents) {
+  let backup;
+  try { backup = JSON.parse(contents); }
+  catch { throw new Error("O arquivo não contém um JSON válido."); }
+  if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION || !backup.settings || typeof backup.settings !== "object") {
+    throw new Error("Este arquivo não é um backup de configurações compatível do Órbita.");
+  }
+
+  let wallpaper = null;
+  if (backup.wallpaper !== null) {
+    if (!backup.wallpaper || typeof backup.wallpaper.type !== "string" || !backup.wallpaper.type.startsWith("image/") || typeof backup.wallpaper.base64 !== "string") {
+      throw new Error("O papel de parede no arquivo de configurações é inválido.");
+    }
+    try {
+      const binary = atob(backup.wallpaper.base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      wallpaper = new Blob([bytes], { type: backup.wallpaper.type });
+    } catch {
+      throw new Error("Não foi possível decodificar a imagem do arquivo de configurações.");
+    }
+  }
+
+  const settings = normalizeSettings(backup.settings);
+  settings.wallpaper.enabled = wallpaper !== null;
+  return { settings, wallpaper };
+}
+
+function rgba(hex, opacity) {
   const value = Number.parseInt(hex.slice(1), 16);
-  const red = (value >> 16) & 255;
-  const green = (value >> 8) & 255;
-  const blue = value & 255;
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${opacity / 100})`;
 }
 
 export function applySettings(settings, wallpaperUrl = null) {
   const root = document.documentElement;
-  const { wallpaper, grid, search } = settings;
+  const { wallpaper, layout, categories, search, bookmarks, grid, colors } = settings;
   const viewportWidth = window.innerWidth || 1280;
-  const horizontalPadding = viewportWidth <= 600 ? 32 : Math.min(64, Math.max(18, viewportWidth * 0.04)) * 2;
-  const availableWidth = Math.max(240, viewportWidth - horizontalPadding);
-  const responsiveLimit = viewportWidth <= 390 ? 2
-    : viewportWidth <= 600 ? 3
-      : viewportWidth <= 800 ? 4
-        : viewportWidth <= 1100 ? 5 : 10;
-  const columns = Math.min(grid.columns, responsiveLimit);
-  const tileWidth = Math.min(grid.tileWidth, (availableWidth - grid.gapX * (columns - 1)) / columns);
-  const gridWidth = columns * tileWidth + grid.gapX * (columns - 1);
+  const shellPadding = viewportWidth <= 600 ? 32 : Math.min(64, Math.max(18, viewportWidth * 0.04)) * 2;
+  const available = Math.max(240, viewportWidth - shellPadding);
+  const columnLimit = viewportWidth <= 390 ? 2 : viewportWidth <= 600 ? 3 : viewportWidth <= 800 ? 4 : viewportWidth <= 1100 ? 6 : 12;
+  const columns = Math.min(grid.columns, columnLimit);
+  const tileWidth = Math.min(bookmarks.width, (available - grid.gapX * (columns - 1)) / columns);
+  const naturalGridWidth = columns * tileWidth + grid.gapX * (columns - 1);
+  const componentOpacity = (name, opacity) => {
+    const mode = settings.components?.[name]?.mode;
+    if (mode === "solid") return 100;
+    if (mode === "transparent") return 0;
+    if (mode === "translucent") return Math.min(opacity, 68);
+    return opacity;
+  };
+
   root.style.setProperty("--wallpaper-color", wallpaper.background);
   root.style.setProperty("--wallpaper-dim", String(wallpaper.dim / 100));
   root.style.setProperty("--wallpaper-fit", wallpaper.fit);
   root.style.setProperty("--wallpaper-position", `${wallpaper.x}% ${wallpaper.y}%`);
   root.style.setProperty("--wallpaper-image", wallpaperUrl ? `url("${wallpaperUrl}")` : "none");
-  root.style.setProperty("--grid-columns", String(columns));
-  root.style.setProperty("--tile-width", `${tileWidth}px`);
-  root.style.setProperty("--grid-max-width", `${gridWidth}px`);
-  root.style.setProperty("--tile-height", `${grid.tileHeight}px`);
-  root.style.setProperty("--icon-size", `${grid.iconSize}px`);
-  root.style.setProperty("--grid-gap-x", `${grid.gapX}px`);
-  root.style.setProperty("--grid-gap-y", `${grid.gapY}px`);
-  root.style.setProperty("--grid-position-y", `${grid.positionY}px`);
-  root.style.setProperty("--search-width", `${search.width}px`);
-  document.querySelector("#search-form").hidden = !search.visible;
+  root.style.setProperty("--orbita-text", colors.text);
+  root.style.setProperty("--orbita-muted", colors.muted);
+  root.style.setProperty("--orbita-accent", colors.accent);
 
-  for (const [name, component] of Object.entries(settings.components)) {
-    const opacity = component.mode === "solid" ? 1
-      : component.mode === "transparent" ? 0
-        : component.opacity / 100;
-    const prefix = `--component-${name}`;
-    root.style.setProperty(`${prefix}-background`, rgba(component.color, opacity));
-    root.style.setProperty(`${prefix}-border`, rgba(component.border, component.mode === "transparent" ? 0.42 : 0.72));
-    root.style.setProperty(`${prefix}-blur`, `${component.mode === "solid" ? 0 : component.blur}px`);
-    root.style.setProperty(`${prefix}-radius`, `${component.radius}px`);
-  }
+  const vars = {
+    "--categories-y": `${layout.categoriesY}vh`, "--search-y": `${layout.searchY}vh`, "--grid-y": `${layout.gridY}vh`,
+    "--category-font-size": `${categories.fontSize}px`, "--category-height": `${categories.height}px`,
+    "--category-gap": `${categories.gap}px`, "--category-pad-x": `${categories.paddingX}px`,
+    "--category-pad-y": `${categories.paddingY}px`, "--category-radius": `${categories.radius}px`,
+    "--category-text": categories.text, "--category-selected-text": categories.selectedText,
+    "--category-background": rgba(categories.background, componentOpacity("categories", categories.opacity)),
+    "--category-selected-background": rgba(categories.selectedBackground, componentOpacity("categories", categories.opacity)),
+    "--category-border": rgba(categories.border, categories.borderTransparent ? 0 : categories.borderOpacity), "--category-blur": `${categories.blur}px`,
+    "--search-width": `${search.width}px`, "--search-height": `${search.height}px`, "--search-font-size": `${search.fontSize}px`,
+    "--search-icon-size": `${search.iconSize}px`, "--search-padding": `${search.padding}px`, "--search-radius": `${search.radius}px`,
+    "--search-background": rgba(search.background, componentOpacity("search", search.opacity)), "--search-border": rgba(search.border, search.borderTransparent ? 0 : search.borderOpacity),
+    "--search-text": search.text, "--search-placeholder": search.placeholder, "--search-icon": search.icon, "--search-blur": `${search.blur}px`,
+    "--bookmark-width": `${tileWidth}px`, "--bookmark-height": `${bookmarks.height}px`, "--bookmark-icon-size": `${bookmarks.iconSize}px`,
+    "--bookmark-font-size": `${bookmarks.fontSize}px`, "--bookmark-item-gap": `${bookmarks.itemGap}px`, "--bookmark-padding": `${bookmarks.padding}px`,
+    "--bookmark-radius": `${bookmarks.radius}px`, "--bookmark-text": bookmarks.text,
+    "--bookmark-background": rgba(bookmarks.background, componentOpacity("bookmarks", bookmarks.opacity)), "--bookmark-border": rgba(bookmarks.border, bookmarks.borderTransparent ? 0 : bookmarks.borderOpacity),
+    "--bookmark-accent": bookmarks.accent, "--bookmark-blur": `${bookmarks.blur}px`,
+    "--grid-columns": String(columns), "--grid-max-width": `${Math.min(grid.maxWidth, available, naturalGridWidth)}px`,
+    "--grid-gap-x": `${grid.gapX}px`, "--grid-gap-y": `${grid.gapY}px`, "--grid-align": grid.align,
+    "--panel-background": rgba(colors.panels.background, componentOpacity("panels", colors.panels.opacity)), "--panel-text": colors.panels.text,
+    "--panel-border": rgba(colors.panels.border, colors.panels.borderTransparent ? 0 : colors.panels.borderOpacity), "--panel-control": colors.panels.control,
+    "--panel-accent": colors.panels.accent, "--panel-blur": `${colors.panels.blur}px`,
+    "--panel-radius": `${settings.components?.panels?.radius ?? 20}px`,
+    "--panel-background-effective": rgba(colors.panels.background, componentOpacity("panels", colors.panels.opacity))
+  };
+  for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+  document.querySelector("#search-form").hidden = !search.visible;
 }

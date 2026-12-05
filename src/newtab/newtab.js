@@ -1,4 +1,14 @@
 import { initializeAppearance } from "../modules/appearance/controller.js";
+import {
+  chooseValidCategory,
+  getCategoryBookmarks,
+  getFolderPath,
+  getLooseBookmarks,
+  getRootFolders,
+  indexFolderTree,
+  LOOSE_BOOKMARKS_ID
+} from "../modules/bookmarks/tree.js";
+import { getFaviconUrl } from "../modules/bookmarks/favicons.js";
 
 const elements = {
   categories: document.querySelector("#categories"),
@@ -7,191 +17,120 @@ const elements = {
   searchForm: document.querySelector("#search-form"),
   searchInput: document.querySelector("#search-input")
 };
-
-const searchProviders = {
-  google: "https://www.google.com/search",
-  bing: "https://www.bing.com/search",
+const providers = {
+  google: "https://www.google.com/search", bing: "https://www.bing.com/search",
   duckduckgo: "https://duckduckgo.com/"
 };
+const LAST_CATEGORY_KEY = "orbita.lastCategory.v1";
+let tree = [];
+let folders = new Map();
+let parents = new Map();
+let selectedId = null;
+let loading = false;
+let reloadPending = false;
+let ready = false;
 
-let bookmarkTree = [];
-let selectedFolderId = null;
-let parentById = new Map();
-let folderById = new Map();
-let loadInProgress = false;
-let reloadRequested = false;
-
-function isFolder(node) {
-  return Array.isArray(node.children);
-}
-
-function indexTree(nodes, parentId = null) {
-  const stack = nodes.map(node => ({ node, parentId })).reverse();
-  while (stack.length > 0) {
-    const { node, parentId: currentParentId } = stack.pop();
-    if (!isFolder(node)) continue;
-    folderById.set(node.id, node);
-    if (currentParentId !== null) parentById.set(node.id, currentParentId);
-    for (let index = node.children.length - 1; index >= 0; index -= 1) {
-      stack.push({ node: node.children[index], parentId: node.id });
-    }
-  }
-}
-
-function getRootFolders() {
-  return bookmarkTree.flatMap(root =>
-    (root.children || []).flatMap(container =>
-      (container.children || []).filter(isFolder)
-    )
-  );
-}
-
-function getAllBookmarks(nodes = bookmarkTree) {
-  const result = [];
-  const stack = [...nodes].reverse();
-  while (stack.length > 0) {
-    const node = stack.pop();
-    if (isFolder(node)) {
-      for (let index = node.children.length - 1; index >= 0; index -= 1) {
-        stack.push(node.children[index]);
-      }
-    } else if (node.url) {
-      result.push(node);
-    }
-  }
-  return result;
-}
-
-function getFolderPath(folderId) {
-  const path = [];
-  let currentId = folderId;
-  while (currentId) {
-    const folder = folderById.get(currentId);
-    if (!folder) break;
-    path.unshift(folder);
-    currentId = parentById.get(currentId);
-  }
-  return path;
-}
-
-function getSafeBookmarkUrl(value) {
+function safeBookmarkUrl(value) {
   try {
     const url = new URL(value);
     return ["http:", "https:", "ftp:", "file:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-function createButton(label, className, callback) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-  button.textContent = label;
-  button.addEventListener("click", callback);
-  return button;
+function button(label, className, callback) {
+  const element = document.createElement("button");
+  element.type = "button";
+  element.className = className;
+  element.textContent = label;
+  element.addEventListener("click", callback);
+  return element;
+}
+
+function selectCategory(id) {
+  selectedId = id;
+  void chrome.storage.local.set({ [LAST_CATEGORY_KEY]: id }).catch(error => {
+    console.error("Órbita: não foi possível salvar a categoria atual.", error);
+  });
+  render();
 }
 
 function renderCategories() {
   elements.categories.replaceChildren();
-  const allButton = createButton(
-    "Todos",
-    `category ${selectedFolderId === null ? "active" : ""}`,
-    () => { selectedFolderId = null; render(); }
-  );
-  if (selectedFolderId === null) allButton.setAttribute("aria-current", "page");
-  elements.categories.append(allButton);
-
-  const selectedPath = getFolderPath(selectedFolderId);
-  for (const folder of getRootFolders()) {
-    const active = selectedPath.some(item => item.id === folder.id);
-    const button = createButton(
-      folder.title || "Sem nome",
-      `category ${active ? "active" : ""}`,
-      () => { selectedFolderId = folder.id; render(); }
-    );
-    if (active) button.setAttribute("aria-current", "page");
-    elements.categories.append(button);
+  const rootFolders = getRootFolders(tree);
+  for (const folder of rootFolders) {
+    const inSelectedPath = getFolderPath(selectedId, folders, parents).some(item => item.id === folder.id);
+    const item = button(folder.title?.trim() || "Pasta sem nome", `category${inSelectedPath ? " active" : ""}`, () => selectCategory(folder.id));
+    if (inSelectedPath) item.setAttribute("aria-current", "page");
+    elements.categories.append(item);
+  }
+  if (getLooseBookmarks(tree).length) {
+    const active = selectedId === LOOSE_BOOKMARKS_ID;
+    const item = button("Favoritos sem pasta", `category${active ? " active" : ""}`, () => selectCategory(LOOSE_BOOKMARKS_ID));
+    if (active) item.setAttribute("aria-current", "page");
+    elements.categories.append(item);
   }
 }
 
 function renderFolderNavigation() {
   elements.folderNavigation.replaceChildren();
-  if (selectedFolderId === null) return;
-  const path = getFolderPath(selectedFolderId);
-  path.forEach((folder, index) => {
-    const current = index === path.length - 1;
-    const button = createButton(
-      folder.title || "Sem nome",
-      `folder-button ${current ? "current" : ""}`,
-      () => { selectedFolderId = folder.id; render(); }
-    );
-    if (current) button.setAttribute("aria-current", "page");
-    elements.folderNavigation.append(button);
+  if (!selectedId || selectedId === LOOSE_BOOKMARKS_ID) return;
+  const path = getFolderPath(selectedId, folders, parents);
+  path.slice(0, -1).forEach(folder => {
+    const item = button(folder.title?.trim() || "Pasta sem nome", "folder-button", () => selectCategory(folder.id));
+    elements.folderNavigation.append(item);
   });
-
-  const folder = folderById.get(selectedFolderId);
-  for (const child of (folder?.children || []).filter(isFolder)) {
-    elements.folderNavigation.append(createButton(
-      `↳ ${child.title || "Sem nome"}`,
-      "folder-button",
-      () => { selectedFolderId = child.id; render(); }
-    ));
+  const folder = folders.get(selectedId);
+  for (const child of folder?.children || []) {
+    if (!Array.isArray(child.children)) continue;
+    elements.folderNavigation.append(button(`› ${child.title?.trim() || "Pasta sem nome"}`, "folder-button", () => selectCategory(child.id)));
   }
 }
 
 function createBookmarkCard(bookmark) {
-  const safeUrl = getSafeBookmarkUrl(bookmark.url);
-  const card = document.createElement(safeUrl ? "a" : "div");
-  card.className = "bookmark-card component-bookmark";
-  card.title = bookmark.title || bookmark.url;
-  if (safeUrl) {
-    card.href = safeUrl;
-    card.rel = "noopener noreferrer";
+  const url = safeBookmarkUrl(bookmark.url);
+  const titleText = bookmark.title?.trim() || bookmark.url || "Favorito sem título";
+  const anchor = document.createElement(url ? "a" : "div");
+  anchor.className = "bookmark-card";
+  anchor.title = titleText;
+  if (url) {
+    anchor.href = url;
+    anchor.rel = "noopener noreferrer";
   }
-
   const icon = document.createElement("span");
   icon.className = "bookmark-icon";
-  if (safeUrl) {
+  const fallback = () => {
+    const first = titleText.trim().charAt(0).toLocaleUpperCase("pt-BR") || "?";
+    icon.textContent = first;
+    icon.classList.add("bookmark-icon-fallback");
+  };
+  if (url) {
     const image = document.createElement("img");
     image.alt = "";
     image.loading = "lazy";
-    image.src = `chrome://favicon2/?size=64&scale_factor=1x&page_url=${encodeURIComponent(safeUrl)}`;
-    image.addEventListener("error", () => {
-      image.remove();
-      icon.textContent = (bookmark.title || "?").trim().charAt(0).toUpperCase();
-      icon.classList.add("bookmark-icon-fallback");
-    });
+    image.decoding = "async";
+    image.src = getFaviconUrl(url);
+    image.addEventListener("error", () => { image.remove(); fallback(); }, { once: true });
     icon.append(image);
-  } else {
-    icon.textContent = (bookmark.title || "?").trim().charAt(0).toUpperCase();
-    icon.classList.add("bookmark-icon-fallback");
-  }
-
+  } else fallback();
   const title = document.createElement("span");
   title.className = "bookmark-title";
-  title.textContent = bookmark.title || bookmark.url;
-  card.append(icon, title);
-  return card;
+  title.textContent = titleText;
+  anchor.append(icon, title);
+  return anchor;
 }
 
 function renderBookmarks() {
   elements.bookmarkGrid.replaceChildren();
-  let bookmarks;
-  if (selectedFolderId === null) {
-    bookmarks = getAllBookmarks();
-  } else {
-    const folder = folderById.get(selectedFolderId);
-    bookmarks = (folder?.children || []).filter(node => !isFolder(node) && node.url);
-  }
-
-  if (bookmarks.length === 0) {
-    const message = document.createElement("p");
-    message.className = "empty-state";
-    message.textContent = selectedFolderId === null
-      ? "Nenhum favorito encontrado."
-      : "Esta pasta não possui favoritos diretos.";
-    elements.bookmarkGrid.append(message);
+  const bookmarks = getCategoryBookmarks(selectedId, tree, folders);
+  if (!bookmarks.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = selectedId === null
+      ? "Crie uma pasta nos favoritos do navegador para começar."
+      : selectedId === LOOSE_BOOKMARKS_ID
+        ? "Não há favoritos diretamente nos contêineres do navegador."
+        : "Esta pasta ainda não contém favoritos.";
+    elements.bookmarkGrid.append(empty);
     return;
   }
   for (const bookmark of bookmarks) elements.bookmarkGrid.append(createBookmarkCard(bookmark));
@@ -201,38 +140,50 @@ function render() {
   renderCategories();
   renderFolderNavigation();
   renderBookmarks();
+  elements.bookmarkGrid.setAttribute("aria-busy", "false");
 }
 
 async function loadBookmarks() {
-  if (loadInProgress) {
-    reloadRequested = true;
-    return;
-  }
-  loadInProgress = true;
+  if (loading) { reloadPending = true; return; }
+  loading = true;
   try {
-    bookmarkTree = await chrome.bookmarks.getTree();
-    parentById = new Map();
-    folderById = new Map();
-    for (const root of bookmarkTree) {
-      for (const container of root.children || []) indexTree(container.children || []);
+    const result = await chrome.bookmarks.getTree();
+    tree = Array.isArray(result) ? result : [];
+    ({ folders, parents } = indexFolderTree(tree));
+    if (!ready) {
+      let requestedId = null;
+      try {
+        const saved = await chrome.storage.local.get(LAST_CATEGORY_KEY);
+        requestedId = saved[LAST_CATEGORY_KEY] ?? null;
+      } catch (error) {
+        console.error("Órbita: não foi possível ler a última categoria; usando a primeira disponível.", error);
+      }
+      selectedId = chooseValidCategory(requestedId, tree);
+      ready = true;
+      if (selectedId !== requestedId) await chrome.storage.local.set({ [LAST_CATEGORY_KEY]: selectedId }).catch(error => {
+        console.error("Órbita: não foi possível salvar a categoria inicial.", error);
+      });
+    } else {
+      const valid = chooseValidCategory(selectedId, tree);
+      if (valid !== selectedId) {
+        selectedId = valid;
+        await chrome.storage.local.set({ [LAST_CATEGORY_KEY]: selectedId }).catch(error => {
+          console.error("Órbita: não foi possível salvar a categoria após a atualização.", error);
+        });
+      }
     }
-    if (selectedFolderId !== null && !folderById.has(selectedFolderId)) selectedFolderId = null;
     render();
-    elements.bookmarkGrid.setAttribute("aria-busy", "false");
   } catch (error) {
     console.error("Órbita: não foi possível carregar os favoritos.", error);
     elements.bookmarkGrid.replaceChildren();
     const message = document.createElement("p");
     message.className = "empty-state";
-    message.textContent = "Não foi possível carregar os favoritos.";
+    message.textContent = "Não foi possível carregar os favoritos. Confira a permissão de favoritos da extensão.";
     elements.bookmarkGrid.append(message);
     elements.bookmarkGrid.setAttribute("aria-busy", "false");
   } finally {
-    loadInProgress = false;
-    if (reloadRequested) {
-      reloadRequested = false;
-      void loadBookmarks();
-    }
+    loading = false;
+    if (reloadPending) { reloadPending = false; void loadBookmarks(); }
   }
 }
 
@@ -241,16 +192,13 @@ elements.searchForm.addEventListener("submit", event => {
   event.preventDefault();
   const query = elements.searchInput.value.trim();
   if (!query) return;
-  const engine = appearance.getSettings().search.engine;
-  const searchUrl = new URL(searchProviders[engine] || searchProviders.google);
+  const searchUrl = new URL(providers[appearance.getSettings().search.engine] || providers.google);
   searchUrl.searchParams.set("q", query);
   window.location.assign(searchUrl.toString());
 });
 
-chrome.bookmarks.onCreated.addListener(loadBookmarks);
-chrome.bookmarks.onRemoved.addListener(loadBookmarks);
-chrome.bookmarks.onChanged.addListener(loadBookmarks);
-chrome.bookmarks.onMoved.addListener(loadBookmarks);
-chrome.bookmarks.onChildrenReordered.addListener(loadBookmarks);
-chrome.bookmarks.onImportEnded.addListener(loadBookmarks);
-loadBookmarks();
+for (const eventName of ["onCreated", "onRemoved", "onChanged", "onMoved", "onChildrenReordered", "onImportEnded"]) {
+  const event = chrome.bookmarks[eventName];
+  event?.addListener(loadBookmarks);
+}
+await loadBookmarks();

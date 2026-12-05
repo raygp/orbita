@@ -3,7 +3,7 @@
   "name": "Órbita — Your Digital Space",
   "version": "0.1.0",
   "description": "Uma nova aba personalizável para organizar seus favoritos.",
-  "permissions": ["bookmarks", "storage"],
+  "permissions": ["bookmarks", "storage", "favicon"],
   "chrome_url_overrides": {
     "newtab": "src/newtab/newtab.html"
   }

@@ -1,118 +1,116 @@
-import {
-  DEFAULT_SETTINGS,
-  applySettings,
-  loadSettings,
-  normalizeSettings,
-  saveSettings
-} from "./settings.js";
+import { DEFAULT_SETTINGS, applySettings, loadSettings, normalizeSettings, saveSettings } from "./settings.js";
+import { createSettingsBackup, parseSettingsBackup } from "./settings.js";
 import { deleteWallpaper, readWallpaper, writeWallpaper } from "./wallpaper-store.js";
 
 const dialog = document.querySelector("#settings-panel");
 const fileInput = document.querySelector("#wallpaper-file");
 const wallpaperStatus = document.querySelector("#wallpaper-status");
 const saveStatus = document.querySelector("#settings-save-status");
-const componentFields = {
-  mode: document.querySelector("#component-mode"),
-  color: document.querySelector("#component-color"),
-  opacity: document.querySelector("#component-opacity"),
-  blur: document.querySelector("#component-blur"),
-  border: document.querySelector("#component-border"),
-  radius: document.querySelector("#component-radius")
-};
-
+const transferStatus = document.querySelector("#settings-transfer-status");
+const settingsFileInput = document.querySelector("#settings-file");
 let settings = normalizeSettings(DEFAULT_SETTINGS);
-let selectedComponent = "categories";
-let storedWallpaperUrl = null;
-let previewWallpaperUrl = null;
-let selectedWallpaperFile = null;
-let previewSequence = 0;
-let saveTimer = null;
+let storedUrl = null;
+let previewUrl = null;
+let selectedFile = null;
+let previewGeneration = 0;
+let saveTimer;
 let saveQueue = Promise.resolve();
 
-function readPath(path) {
-  return path.split(".").reduce((value, key) => value?.[key], settings);
+function getPath(path) { return path.split(".").reduce((value, key) => value?.[key], settings); }
+function setPath(path, value) {
+  const parts = path.split(".");
+  const target = parts.slice(0, -1).reduce((object, key) => object[key], settings);
+  target[parts.at(-1)] = value;
 }
-
-function writePath(path, value) {
-  const keys = path.split(".");
-  const target = keys.slice(0, -1).reduce((object, key) => object[key], settings);
-  target[keys.at(-1)] = value;
-}
-
-function updateOutputs() {
+function syncFields() {
+  for (const field of document.querySelectorAll("[data-setting]")) {
+    const value = getPath(field.dataset.setting);
+    if (field.type === "checkbox") field.checked = Boolean(value);
+    else field.value = String(value ?? "");
+  }
   for (const output of document.querySelectorAll("[data-output]")) {
     const path = output.dataset.output;
-    const value = readPath(path);
-    const unit = path === "wallpaper.dim" || path === "wallpaper.x" || path === "wallpaper.y"
-      ? "%"
-      : path === "grid.columns" ? " col."
-        : " px";
+    const value = getPath(path);
+    const unit = path === "wallpaper.dim" || path === "wallpaper.x" || path === "wallpaper.y" || path.endsWith(".opacity") || path.endsWith(".borderOpacity")
+      ? "%" : path === "grid.columns" ? " col." : " px";
     output.value = `${value}${unit}`;
     output.textContent = output.value;
   }
 }
-
-function syncSettingsFields() {
-  for (const field of document.querySelectorAll("[data-setting]")) {
-    const value = readPath(field.dataset.setting);
-    if (field.type === "checkbox") field.checked = Boolean(value);
-    else field.value = String(value);
-  }
-  updateOutputs();
+function apply() { applySettings(settings, previewUrl || storedUrl); }
+function announce(message) { saveStatus.textContent = message; }
+function persistNow() {
+  clearTimeout(saveTimer);
+  const snapshot = normalizeSettings(settings);
+  saveQueue = saveQueue.catch(() => {}).then(() => saveSettings(snapshot));
+  return saveQueue;
 }
-
-function syncComponentFields() {
-  const component = settings.components[selectedComponent];
-  for (const [key, field] of Object.entries(componentFields)) {
-    field.value = String(component[key]);
-  }
-  document.querySelector("#component-opacity-output").value = `${component.opacity}%`;
-  document.querySelector("#component-opacity-output").textContent = `${component.opacity}%`;
-  document.querySelector("#component-blur-output").value = `${component.blur} px`;
-  document.querySelector("#component-blur-output").textContent = `${component.blur} px`;
-  document.querySelector("#component-radius-output").value = `${component.radius} px`;
-  document.querySelector("#component-radius-output").textContent = `${component.radius} px`;
-}
-
-function announceSave(message) {
-  saveStatus.textContent = message;
-}
-
 function queueSave() {
   clearTimeout(saveTimer);
-  announceSave("Salvando alterações…");
+  announce("Salvando alterações…");
   saveTimer = setTimeout(() => {
-    const snapshot = normalizeSettings(settings);
-    saveQueue = saveQueue
-      .then(() => saveSettings(snapshot))
-      .then(() => announceSave("Alterações salvas neste dispositivo."))
-      .catch(error => {
-        console.error("Órbita: não foi possível salvar as configurações.", error);
-        announceSave("Não foi possível salvar. Verifique o espaço disponível.");
-      });
-  }, 180);
+    persistNow().then(() => announce("Alterações salvas neste dispositivo."))
+      .catch(error => { console.error("Órbita: não foi possível salvar as configurações.", error); announce("Não foi possível salvar as configurações locais."); });
+  }, 160);
 }
-
-function applyCurrentAppearance() {
-  applySettings(settings, previewWallpaperUrl || storedWallpaperUrl);
-}
-
-function handleSettingChange(field) {
-  const value = field.type === "checkbox" ? field.checked
-    : field.type === "range" ? Number(field.value)
-      : field.value;
-  writePath(field.dataset.setting, value);
+function handleField(field) {
+  const value = field.type === "checkbox" ? field.checked : field.type === "range" ? Number(field.value) : field.value;
+  setPath(field.dataset.setting, value);
   settings = normalizeSettings(settings);
-  updateOutputs();
-  applyCurrentAppearance();
+  syncFields();
+  apply();
   queueSave();
+}
+function activateTab(id) {
+  for (const tab of document.querySelectorAll("[data-settings-tab]")) {
+    const active = tab.dataset.settingsTab === id;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  for (const section of document.querySelectorAll("[data-settings-section]")) {
+    section.hidden = section.dataset.settingsSection !== id;
+  }
+}
+function copyDefaultSection(key) {
+  settings[key] = structuredClone(DEFAULT_SETTINGS[key]);
+}
+function resetSection(section) {
+  if (section === "layout") {
+    copyDefaultSection("layout");
+    copyDefaultSection("grid");
+  } else if (section === "wallpaper") {
+    const enabled = settings.wallpaper.enabled;
+    copyDefaultSection("wallpaper");
+    settings.wallpaper.enabled = enabled;
+  } else if (section === "panels") {
+    settings.components.panels = structuredClone(DEFAULT_SETTINGS.components.panels);
+  } else if (Object.hasOwn(DEFAULT_SETTINGS, section)) {
+    copyDefaultSection(section);
+    if (Object.hasOwn(settings.components, section)) {
+      settings.components[section] = structuredClone(DEFAULT_SETTINGS.components[section]);
+    }
+  }
+  settings = normalizeSettings(settings);
+  syncFields();
+  apply();
+  queueSave();
+}
+function updateTabFromKeyboard(event) {
+  const tabs = [...document.querySelectorAll("[data-settings-tab]")];
+  const index = tabs.indexOf(event.currentTarget);
+  const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  if (!step) return;
+  event.preventDefault();
+  const next = tabs[(index + step + tabs.length) % tabs.length];
+  activateTab(next.dataset.settingsTab);
+  next.focus();
 }
 
 async function restoreWallpaper() {
   try {
     const blob = await readWallpaper();
-    if (settings.wallpaper.enabled && blob instanceof Blob) {
-      storedWallpaperUrl = URL.createObjectURL(blob);
+    if (settings.wallpaper.enabled && blob instanceof Blob && blob.type.startsWith("image/")) {
+      storedUrl = URL.createObjectURL(blob);
       wallpaperStatus.textContent = "Papel de parede local carregado.";
     } else if (settings.wallpaper.enabled) {
       settings.wallpaper.enabled = false;
@@ -122,151 +120,227 @@ async function restoreWallpaper() {
     console.error("Órbita: não foi possível restaurar o papel de parede.", error);
     wallpaperStatus.textContent = "Não foi possível abrir o papel de parede salvo.";
   }
-  applyCurrentAppearance();
+  apply();
 }
-
+function formatBytes(size) { return size < 1048576 ? `${Math.max(1, Math.round(size / 1024))} KB` : `${(size / 1048576).toFixed(1)} MB`; }
 async function previewSelectedFile() {
   const file = fileInput.files?.[0];
   if (!file) return;
   if (!file.type.startsWith("image/")) {
-    wallpaperStatus.textContent = "Escolha um arquivo de imagem compatível.";
+    wallpaperStatus.textContent = "Selecione um arquivo de imagem compatível.";
     fileInput.value = "";
     return;
   }
-
-  const sequence = ++previewSequence;
-  if (previewWallpaperUrl) URL.revokeObjectURL(previewWallpaperUrl);
-  selectedWallpaperFile = file;
-  previewWallpaperUrl = URL.createObjectURL(file);
-  document.querySelector("#apply-wallpaper").disabled = true;
-  wallpaperStatus.textContent = `Pré-visualizando ${file.name}…`;
-
+  const generation = ++previewGeneration;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+  const applyButton = document.querySelector("#apply-wallpaper");
+  applyButton.disabled = true;
+  wallpaperStatus.textContent = `Carregando prévia de ${file.name}…`;
   try {
     const image = new Image();
-    image.src = previewWallpaperUrl;
+    image.src = previewUrl;
     await image.decode();
-    if (sequence !== previewSequence) return;
-    document.querySelector("#apply-wallpaper").disabled = false;
-    wallpaperStatus.textContent = `Prévia pronta: ${file.name} (${formatBytes(file.size)}).`;
-    applyCurrentAppearance();
+    if (generation !== previewGeneration) return;
+    applyButton.disabled = false;
+    wallpaperStatus.textContent = `Prévia pronta · ${formatBytes(file.size)}`;
+    apply();
   } catch (error) {
-    if (sequence !== previewSequence) return;
-    URL.revokeObjectURL(previewWallpaperUrl);
-    previewWallpaperUrl = null;
-    selectedWallpaperFile = null;
-    document.querySelector("#apply-wallpaper").disabled = true;
+    if (generation !== previewGeneration) return;
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    selectedFile = null;
     wallpaperStatus.textContent = "Não foi possível abrir esta imagem.";
     console.error("Órbita: arquivo de papel de parede inválido.", error);
   }
 }
-
-function formatBytes(bytes) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-async function applySelectedWallpaper() {
-  if (!selectedWallpaperFile || !previewWallpaperUrl) return;
-  const applyButton = document.querySelector("#apply-wallpaper");
-  applyButton.disabled = true;
-  wallpaperStatus.textContent = "Salvando imagem local…";
+async function applyWallpaper() {
+  if (!selectedFile || !previewUrl) return;
+  const button = document.querySelector("#apply-wallpaper");
+  button.disabled = true;
+  wallpaperStatus.textContent = "Salvando imagem original no dispositivo…";
   try {
-    await writeWallpaper(selectedWallpaperFile);
-    if (storedWallpaperUrl) URL.revokeObjectURL(storedWallpaperUrl);
-    storedWallpaperUrl = previewWallpaperUrl;
-    previewWallpaperUrl = null;
-    selectedWallpaperFile = null;
+    await writeWallpaper(selectedFile);
+    if (storedUrl) URL.revokeObjectURL(storedUrl);
+    storedUrl = previewUrl;
+    previewUrl = null;
+    selectedFile = null;
     settings.wallpaper.enabled = true;
-    applyCurrentAppearance();
-    await saveSettings(normalizeSettings(settings));
+    settings = normalizeSettings(settings);
+    apply();
+    syncFields();
+    await persistNow();
     fileInput.value = "";
     wallpaperStatus.textContent = "Papel de parede aplicado e salvo neste dispositivo.";
-    announceSave("Alterações salvas neste dispositivo.");
+    announce("Alterações salvas neste dispositivo.");
   } catch (error) {
-    applyButton.disabled = false;
-    wallpaperStatus.textContent = "Falha ao salvar a imagem. Tente um arquivo menor ou outro formato.";
-    console.error("Órbita: não foi possível persistir o papel de parede.", error);
+    button.disabled = false;
+    wallpaperStatus.textContent = "Não foi possível salvar a imagem no armazenamento local.";
+    console.error("Órbita: falha ao salvar o papel de parede.", error);
   }
 }
-
 async function removeWallpaper() {
-  const removeButton = document.querySelector("#remove-wallpaper");
-  removeButton.disabled = true;
+  const button = document.querySelector("#remove-wallpaper");
+  button.disabled = true;
   try {
     await deleteWallpaper();
-    if (storedWallpaperUrl) URL.revokeObjectURL(storedWallpaperUrl);
-    if (previewWallpaperUrl) URL.revokeObjectURL(previewWallpaperUrl);
-    storedWallpaperUrl = null;
-    previewWallpaperUrl = null;
-    selectedWallpaperFile = null;
-    previewSequence += 1;
+    if (storedUrl) URL.revokeObjectURL(storedUrl);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    storedUrl = previewUrl = null;
+    selectedFile = null;
+    previewGeneration += 1;
     fileInput.value = "";
     settings.wallpaper.enabled = false;
     document.querySelector("#apply-wallpaper").disabled = true;
-    applyCurrentAppearance();
-    await saveSettings(normalizeSettings(settings));
-    wallpaperStatus.textContent = "Imagem removida. A cor de fundo alternativa está ativa.";
-    announceSave("Alterações salvas neste dispositivo.");
+    apply();
+    await persistNow();
+    wallpaperStatus.textContent = "Imagem removida; cor alternativa ativa.";
+    announce("Alterações salvas neste dispositivo.");
   } catch (error) {
     wallpaperStatus.textContent = "Não foi possível remover a imagem salva.";
-    console.error("Órbita: falha ao remover o papel de parede.", error);
-  } finally {
-    removeButton.disabled = false;
-  }
+    console.error("Órbita: falha ao remover papel de parede.", error);
+  } finally { button.disabled = false; }
 }
-
-function discardUnappliedPreview() {
-  if (!previewWallpaperUrl) return;
-  URL.revokeObjectURL(previewWallpaperUrl);
-  previewWallpaperUrl = null;
-  selectedWallpaperFile = null;
-  previewSequence += 1;
+function discardPreview() {
+  if (!previewUrl) return;
+  URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+  selectedFile = null;
+  previewGeneration += 1;
   fileInput.value = "";
   document.querySelector("#apply-wallpaper").disabled = true;
-  applyCurrentAppearance();
-  wallpaperStatus.textContent = storedWallpaperUrl
-    ? "Prévia descartada; papel de parede salvo mantido."
-    : "Prévia descartada; fundo alternativo ativo.";
+  apply();
+  wallpaperStatus.textContent = storedUrl ? "Prévia descartada; imagem aplicada mantida." : "Prévia descartada; fundo alternativo ativo.";
+}
+
+async function exportSettingsFile() {
+  const button = document.querySelector("#export-settings");
+  button.disabled = true;
+  transferStatus.textContent = "Preparando arquivo de configurações…";
+  try {
+    clearTimeout(saveTimer);
+    await saveQueue;
+    const wallpaper = settings.wallpaper.enabled ? await readWallpaper() : null;
+    const backup = await createSettingsBackup(settings, wallpaper);
+    const file = new Blob([JSON.stringify(backup)], { type: "application/json" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `orbita-configuracoes-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    transferStatus.textContent = "Arquivo de configurações exportado com sucesso.";
+  } catch (error) {
+    console.error("Órbita: falha ao exportar configurações.", error);
+    transferStatus.textContent = "Não foi possível exportar as configurações.";
+  } finally { button.disabled = false; }
+}
+
+async function validateWallpaperImage(blob) {
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function importSettingsFile(file) {
+  if (!file) return;
+  transferStatus.textContent = "Lendo arquivo de configurações…";
+  try {
+    const imported = parseSettingsBackup(await file.text());
+    await validateWallpaperImage(imported.wallpaper);
+    const replaceWallpaper = imported.wallpaper
+      ? "O papel de parede salvo também será substituído."
+      : "O papel de parede atual será removido, pois não existe no arquivo.";
+    if (!window.confirm(`Importar estas configurações? As preferências atuais serão substituídas. ${replaceWallpaper}`)) {
+      transferStatus.textContent = "Importação cancelada; suas configurações foram mantidas.";
+      return;
+    }
+
+    clearTimeout(saveTimer);
+    await saveQueue;
+    const previousSettings = structuredClone(settings);
+    const previousWallpaper = await readWallpaper();
+    try {
+      if (imported.wallpaper) await writeWallpaper(imported.wallpaper);
+      else await deleteWallpaper();
+      await saveSettings(imported.settings);
+    } catch (error) {
+      try {
+        if (previousWallpaper instanceof Blob) await writeWallpaper(previousWallpaper);
+        else await deleteWallpaper();
+      } catch (rollbackError) {
+        console.error("Órbita: falha ao restaurar o papel de parede após importação incompleta.", rollbackError);
+      }
+      settings = previousSettings;
+      throw error;
+    }
+
+    if (storedUrl) URL.revokeObjectURL(storedUrl);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    storedUrl = imported.wallpaper ? URL.createObjectURL(imported.wallpaper) : null;
+    previewUrl = null;
+    selectedFile = null;
+    previewGeneration += 1;
+    fileInput.value = "";
+    document.querySelector("#apply-wallpaper").disabled = true;
+    settings = imported.settings;
+    syncFields();
+    apply();
+    wallpaperStatus.textContent = imported.wallpaper ? "Papel de parede restaurado do arquivo." : "Arquivo importado sem papel de parede.";
+    transferStatus.textContent = "Configurações importadas com sucesso.";
+    announce("Configurações importadas e salvas neste dispositivo.");
+  } catch (error) {
+    console.error("Órbita: falha ao importar configurações.", error);
+    transferStatus.textContent = error instanceof Error ? error.message : "Não foi possível importar este arquivo.";
+  } finally { settingsFileInput.value = ""; }
 }
 
 export async function initializeAppearance() {
-  try {
-    settings = await loadSettings();
-  } catch (error) {
+  try { settings = await loadSettings(); }
+  catch (error) {
     settings = normalizeSettings(DEFAULT_SETTINGS);
-    console.error("Órbita: configurações locais indisponíveis; usando os padrões.", error);
+    console.error("Órbita: usando aparência padrão após falha ao ler preferências.", error);
   }
-  syncSettingsFields();
-  syncComponentFields();
-  applyCurrentAppearance();
+  syncFields();
+  apply();
   await restoreWallpaper();
-  window.addEventListener("resize", applyCurrentAppearance, { passive: true });
-
+  window.addEventListener("resize", apply, { passive: true });
   for (const field of document.querySelectorAll("[data-setting]")) {
-    field.addEventListener(field.type === "range" || field.type === "color" ? "input" : "change", () => handleSettingChange(field));
+    field.addEventListener(field.type === "range" || field.type === "color" ? "input" : "change", () => handleField(field));
   }
-
-  document.querySelector("#appearance-target").addEventListener("change", event => {
-    selectedComponent = event.target.value;
-    syncComponentFields();
+  for (const tab of document.querySelectorAll("[data-settings-tab]")) {
+    tab.addEventListener("click", () => activateTab(tab.dataset.settingsTab));
+    tab.addEventListener("keydown", updateTabFromKeyboard);
+  }
+  for (const button of document.querySelectorAll("[data-reset-section]")) {
+    button.addEventListener("click", () => resetSection(button.dataset.resetSection));
+  }
+  document.querySelector("#reset-all-settings").addEventListener("click", async () => {
+    const accepted = window.confirm("Restaurar todas as preferências visuais? A imagem de papel de parede salva não será apagada. Enquadramento, posição, escurecimento e cor alternativa voltarão aos padrões.");
+    if (!accepted) return;
+    const wallpaperEnabled = settings.wallpaper.enabled;
+    settings = normalizeSettings(DEFAULT_SETTINGS);
+    settings.wallpaper.enabled = wallpaperEnabled;
+    syncFields();
+    apply();
+    try { await persistNow(); announce("Preferências restauradas; papel de parede preservado."); }
+    catch (error) { console.error("Órbita: falha ao restaurar preferências.", error); announce("Não foi possível salvar a restauração."); }
   });
-  for (const [key, field] of Object.entries(componentFields)) {
-    field.addEventListener(field.type === "range" || field.type === "color" ? "input" : "change", () => {
-      settings.components[selectedComponent][key] = field.type === "range" ? Number(field.value) : field.value;
-      settings = normalizeSettings(settings);
-      syncComponentFields();
-      applyCurrentAppearance();
-      queueSave();
-    });
-  }
-
   document.querySelector("#open-settings").addEventListener("click", () => dialog.showModal());
+  document.querySelector("#close-settings").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", discardPreview);
   fileInput.addEventListener("change", () => void previewSelectedFile());
-  document.querySelector("#apply-wallpaper").addEventListener("click", () => void applySelectedWallpaper());
+  document.querySelector("#apply-wallpaper").addEventListener("click", () => void applyWallpaper());
   document.querySelector("#remove-wallpaper").addEventListener("click", () => void removeWallpaper());
-  dialog.addEventListener("close", discardUnappliedPreview);
-
-  return {
-    getSettings: () => settings
-  };
+  document.querySelector("#export-settings").addEventListener("click", () => void exportSettingsFile());
+  document.querySelector("#import-settings").addEventListener("click", () => settingsFileInput.click());
+  settingsFileInput.addEventListener("change", () => void importSettingsFile(settingsFileInput.files?.[0]));
+  activateTab("wallpaper");
+  return { getSettings: () => settings };
 }
