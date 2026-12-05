@@ -108,6 +108,9 @@ function createBookmarkCard(bookmark) {
     image.alt = "";
     image.loading = "lazy";
     image.decoding = "async";
+    if (new URL(url).hostname === "chatgpt.com") {
+      image.classList.add("bookmark-favicon-light");
+    }
     image.src = getFaviconUrl(url);
     image.addEventListener("error", () => { image.remove(); fallback(); }, { once: true });
     icon.append(image);

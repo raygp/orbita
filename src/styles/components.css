@@ -17,6 +17,7 @@
 a.bookmark-card:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--bookmark-border),var(--bookmark-accent) 55%); background-color:color-mix(in srgb,var(--bookmark-background),white 8%); }
 .bookmark-icon { display:grid; width:min(var(--bookmark-icon-size),100%); height:min(var(--bookmark-icon-size),55%); flex:0 0 auto; place-items:center; overflow:hidden; border-radius:12px; color:var(--bookmark-accent); filter:drop-shadow(0 3px 9px rgba(0,0,0,.28)); font-size:20px; font-weight:600; }
 .bookmark-icon img { display:block; width:100%; height:100%; object-fit:contain; }
+.bookmark-icon img.bookmark-favicon-light { filter:invert(1); }
 .bookmark-icon-fallback { background:color-mix(in srgb,var(--bookmark-background),var(--bookmark-accent) 48%); }
 .bookmark-title { display:-webkit-box; width:100%; overflow:hidden; color:var(--bookmark-text); font-size:var(--bookmark-font-size); line-height:1.35; text-align:center; text-overflow:ellipsis; text-shadow:0 2px 7px rgba(0,0,0,.65); -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 .empty-state { width:100%; padding:22px 12px; color:var(--orbita-text); font-size:13px; text-align:center; text-shadow:0 2px 8px rgba(0,0,0,.75); }
