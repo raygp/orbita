@@ -11,6 +11,22 @@
 
 Após alterações locais, recarregue a extensão em `brave://extensions` e abra uma nova aba.
 
+## Desenvolvimento e verificações
+
+Requisitos: Node.js 18 ou superior e Python 3.9 ou superior. O projeto não usa dependências npm.
+
+```sh
+npm test       # testes funcionais
+npm run check  # manifesto, recursos locais e sintaxe JavaScript
+npm run package # cria dist/orbita-<versão>.zip
+```
+
+O ZIP gerado contém `manifest.json`, `src/` e `assets/` na raiz, pronto para revisão e envio manual. Antes de publicar, instale o ZIP em um perfil de teste limpo e confira a experiência no Brave/Chromium. Consulte [docs/CHROME_WEB_STORE.md](docs/CHROME_WEB_STORE.md) para preparar a listagem.
+
+## Privacidade e licença
+
+Consulte [PRIVACY.md](PRIVACY.md) para o tratamento local de favoritos, preferências, wallpapers e pesquisas. A política deve ser publicada em uma URL pública estável para a listagem da loja. A licença do código ainda deve ser escolhida pelo mantenedor antes de disponibilizar o repositório publicamente.
+
 ## Recursos
 
 - Categorias correspondem a pastas reais; subpastas preservam sua hierarquia. Favoritos diretamente nos contêineres do navegador aparecem em **Favoritos sem pasta**.

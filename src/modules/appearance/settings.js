@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     placeholder: "#c4bdcc", icon: "#cbb6df", opacity: 62, borderOpacity: 32, borderTransparent: false, blur: 16
   },
   bookmarks: {
-    width: 120, height: 116, iconSize: 48, fontSize: 11, itemGap: 12, padding: 8,
+    width: 120, height: 116, iconSize: 48, fontSize: 12, itemGap: 12, padding: 8,
     radius: 16, text: "#ffffff", background: "#100d18", border: "#d8cce3",
     accent: "#cbb6df", opacity: 26, borderOpacity: 24, borderTransparent: false, blur: 10
   },
@@ -115,14 +115,14 @@ export function normalizeSettings(value = {}) {
     borderOpacity: legacyBookmarks.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyBookmarks.blur,
     radius: legacyBookmarks.radius, ...source.bookmarks
   }, defaults.bookmarks, {
-    width: [76, 220], height: [76, 220], iconSize: [24, 96], fontSize: [9, 20], itemGap: [0, 28],
+    width: [56, 320], height: [56, 320], iconSize: [24, 128], fontSize: [9, 20], itemGap: [0, 28],
     padding: [0, 28], radius: [0, 40], opacity: [0, 100], borderOpacity: [0, 100], blur: [0, 28]
   });
   normalized.grid = {
     columns: bounded(source.grid?.columns, defaults.grid.columns, 1, 12),
     maxWidth: bounded(source.grid?.maxWidth, defaults.grid.maxWidth, 280, 1800),
-    gapX: bounded(source.grid?.gapX, defaults.grid.gapX, 0, 64),
-    gapY: bounded(source.grid?.gapY, defaults.grid.gapY, 0, 64),
+    gapX: bounded(source.grid?.gapX, defaults.grid.gapX, 0, 120),
+    gapY: bounded(source.grid?.gapY, defaults.grid.gapY, 0, 120),
     align: ALIGNMENTS.has(source.grid?.align) ? source.grid.align : "center"
   };
   normalized.colors = {
@@ -220,8 +220,9 @@ export function applySettings(settings, wallpaperUrl = null) {
   const shellPadding = viewportWidth <= 600 ? 32 : Math.min(64, Math.max(18, viewportWidth * 0.04)) * 2;
   const available = Math.max(240, viewportWidth - shellPadding);
   const columnLimit = viewportWidth <= 390 ? 2 : viewportWidth <= 600 ? 3 : viewportWidth <= 800 ? 4 : viewportWidth <= 1100 ? 6 : 12;
-  const columns = Math.min(grid.columns, columnLimit);
-  const tileWidth = Math.min(bookmarks.width, (available - grid.gapX * (columns - 1)) / columns);
+  const columnsBySpace = Math.max(1, Math.floor((available + grid.gapX) / (56 + grid.gapX)));
+  const columns = Math.min(grid.columns, columnLimit, columnsBySpace);
+  const tileWidth = Math.max(56, Math.min(bookmarks.width, (available - grid.gapX * (columns - 1)) / columns));
   const naturalGridWidth = columns * tileWidth + grid.gapX * (columns - 1);
   const componentOpacity = (name, opacity) => {
     const mode = settings.components?.[name]?.mode;

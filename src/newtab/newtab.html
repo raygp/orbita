@@ -71,8 +71,8 @@
           <label class="control">Posição vertical da grade <output data-output="layout.gridY"></output><input data-setting="layout.gridY" type="range" min="-30" max="50"></label>
           <label class="control">Colunas <output data-output="grid.columns"></output><input data-setting="grid.columns" type="range" min="1" max="12"></label>
           <label class="control">Largura máxima da grade <output data-output="grid.maxWidth"></output><input data-setting="grid.maxWidth" type="range" min="280" max="1800" step="10"></label>
-          <label class="control">Espaçamento horizontal <output data-output="grid.gapX"></output><input data-setting="grid.gapX" type="range" min="0" max="64"></label>
-          <label class="control">Espaçamento vertical <output data-output="grid.gapY"></output><input data-setting="grid.gapY" type="range" min="0" max="64"></label>
+          <label class="control">Espaço horizontal entre cartões <output data-output="grid.gapX"></output><input data-setting="grid.gapX" type="range" min="0" max="120"></label>
+          <label class="control">Espaço vertical entre linhas <output data-output="grid.gapY"></output><input data-setting="grid.gapY" type="range" min="0" max="120"></label>
           <label class="control">Distribuição horizontal<select data-setting="grid.align"><option value="center">Centralizada</option><option value="space-evenly">Espaços iguais</option><option value="space-around">Espaços distribuídos</option></select></label>
         </div>
         <button class="reset-section" type="button" data-reset-section="layout">Restaurar esta seção</button>
@@ -129,9 +129,9 @@
       <section id="settings-bookmarks" class="settings-section" role="tabpanel" data-settings-section="bookmarks" aria-label="Favoritos" hidden>
         <div class="section-heading"><h2>Cartões de favoritos</h2><p>Ícones preservam a proporção e usam o favicon local do navegador.</p></div>
         <div class="control-grid">
-          <label class="control">Largura <output data-output="bookmarks.width"></output><input data-setting="bookmarks.width" type="range" min="76" max="220"></label>
-          <label class="control">Altura <output data-output="bookmarks.height"></output><input data-setting="bookmarks.height" type="range" min="76" max="220"></label>
-          <label class="control">Tamanho do favicon <output data-output="bookmarks.iconSize"></output><input data-setting="bookmarks.iconSize" type="range" min="24" max="96"></label>
+          <label class="control">Largura do cartão <output data-output="bookmarks.width"></output><input data-setting="bookmarks.width" type="range" min="56" max="320"></label>
+          <label class="control">Altura do cartão <output data-output="bookmarks.height"></output><input data-setting="bookmarks.height" type="range" min="56" max="320"></label>
+          <label class="control">Tamanho do favicon <output data-output="bookmarks.iconSize"></output><input data-setting="bookmarks.iconSize" type="range" min="24" max="128"></label>
           <label class="control">Tamanho do nome <output data-output="bookmarks.fontSize"></output><input data-setting="bookmarks.fontSize" type="range" min="9" max="20"></label>
           <label class="control">Espaço entre ícone e nome <output data-output="bookmarks.itemGap"></output><input data-setting="bookmarks.itemGap" type="range" min="0" max="28"></label>
           <label class="control">Padding <output data-output="bookmarks.padding"></output><input data-setting="bookmarks.padding" type="range" min="0" max="28"></label>

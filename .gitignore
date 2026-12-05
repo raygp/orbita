@@ -1,0 +1,12 @@
+# Generated Chrome Web Store package
+/dist/
+
+# Local development
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Dependencies, if tooling is added later
+/node_modules/
