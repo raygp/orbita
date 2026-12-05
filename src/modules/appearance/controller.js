@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, applySettings, loadSettings, normalizeSettings, saveSettings } from "./settings.js";
 import { createSettingsBackup, parseSettingsBackup } from "./settings.js";
 import { deleteWallpaper, readWallpaper, writeWallpaper } from "./wallpaper-store.js";
+import { currentLanguage, translateText } from "../i18n.js";
 
 const dialog = document.querySelector("#settings-panel");
 const fileInput = document.querySelector("#wallpaper-file");
@@ -256,7 +257,11 @@ async function importSettingsFile(file) {
     const replaceWallpaper = imported.wallpaper
       ? "O papel de parede salvo também será substituído."
       : "O papel de parede atual será removido, pois não existe no arquivo.";
-    if (!window.confirm(`Importar estas configurações? As preferências atuais serão substituídas. ${replaceWallpaper}`)) {
+    const language = currentLanguage();
+    const importPrompt = language === "pt-BR"
+      ? `Importar estas configurações? As preferências atuais serão substituídas. ${replaceWallpaper}`
+      : `Import these settings? Current preferences will be replaced. ${translateText(replaceWallpaper, language)}`;
+    if (!window.confirm(importPrompt)) {
       transferStatus.textContent = "Importação cancelada; suas configurações foram mantidas.";
       return;
     }
@@ -321,7 +326,10 @@ export async function initializeAppearance() {
     button.addEventListener("click", () => resetSection(button.dataset.resetSection));
   }
   document.querySelector("#reset-all-settings").addEventListener("click", async () => {
-    const accepted = window.confirm("Restaurar todas as preferências visuais? A imagem de papel de parede salva não será apagada. Enquadramento, posição, escurecimento e cor alternativa voltarão aos padrões.");
+    const resetPrompt = currentLanguage() === "pt-BR"
+      ? "Restaurar todas as preferências visuais? A imagem de papel de parede salva não será apagada. Enquadramento, posição, escurecimento e cor alternativa voltarão aos padrões."
+      : "Reset all appearance settings? The saved wallpaper image will not be deleted. Wallpaper fit, position, dimming, and fallback color will return to their defaults.";
+    const accepted = window.confirm(resetPrompt);
     if (!accepted) return;
     const wallpaperEnabled = settings.wallpaper.enabled;
     settings = normalizeSettings(DEFAULT_SETTINGS);

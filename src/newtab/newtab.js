@@ -9,6 +9,7 @@ import {
   LOOSE_BOOKMARKS_ID
 } from "../modules/bookmarks/tree.js";
 import { getFaviconUrl } from "../modules/bookmarks/favicons.js";
+import { currentLanguage, initializeLanguage, translateText } from "../modules/i18n.js";
 
 const elements = {
   categories: document.querySelector("#categories"),
@@ -45,6 +46,7 @@ function button(label, className, callback) {
   element.addEventListener("click", callback);
   return element;
 }
+function t(text) { return translateText(text, currentLanguage()); }
 
 function selectCategory(id) {
   selectedId = id;
@@ -59,13 +61,13 @@ function renderCategories() {
   const rootFolders = getRootFolders(tree);
   for (const folder of rootFolders) {
     const inSelectedPath = getFolderPath(selectedId, folders, parents).some(item => item.id === folder.id);
-    const item = button(folder.title?.trim() || "Pasta sem nome", `category${inSelectedPath ? " active" : ""}`, () => selectCategory(folder.id));
+    const item = button(folder.title?.trim() || t("Pasta sem nome"), `category${inSelectedPath ? " active" : ""}`, () => selectCategory(folder.id));
     if (inSelectedPath) item.setAttribute("aria-current", "page");
     elements.categories.append(item);
   }
   if (getLooseBookmarks(tree).length) {
     const active = selectedId === LOOSE_BOOKMARKS_ID;
-    const item = button("Favoritos sem pasta", `category${active ? " active" : ""}`, () => selectCategory(LOOSE_BOOKMARKS_ID));
+    const item = button(t("Favoritos sem pasta"), `category${active ? " active" : ""}`, () => selectCategory(LOOSE_BOOKMARKS_ID));
     if (active) item.setAttribute("aria-current", "page");
     elements.categories.append(item);
   }
@@ -76,19 +78,19 @@ function renderFolderNavigation() {
   if (!selectedId || selectedId === LOOSE_BOOKMARKS_ID) return;
   const path = getFolderPath(selectedId, folders, parents);
   path.slice(0, -1).forEach(folder => {
-    const item = button(folder.title?.trim() || "Pasta sem nome", "folder-button", () => selectCategory(folder.id));
+    const item = button(folder.title?.trim() || t("Pasta sem nome"), "folder-button", () => selectCategory(folder.id));
     elements.folderNavigation.append(item);
   });
   const folder = folders.get(selectedId);
   for (const child of folder?.children || []) {
     if (!Array.isArray(child.children)) continue;
-    elements.folderNavigation.append(button(`› ${child.title?.trim() || "Pasta sem nome"}`, "folder-button", () => selectCategory(child.id)));
+    elements.folderNavigation.append(button(`› ${child.title?.trim() || t("Pasta sem nome")}`, "folder-button", () => selectCategory(child.id)));
   }
 }
 
 function createBookmarkCard(bookmark) {
   const url = safeBookmarkUrl(bookmark.url);
-  const titleText = bookmark.title?.trim() || bookmark.url || "Favorito sem título";
+  const titleText = bookmark.title?.trim() || bookmark.url || t("Favorito sem título");
   const anchor = document.createElement(url ? "a" : "div");
   anchor.className = "bookmark-card";
   anchor.title = titleText;
@@ -129,10 +131,10 @@ function renderBookmarks() {
     const empty = document.createElement("p");
     empty.className = "empty-state";
     empty.textContent = selectedId === null
-      ? "Crie uma pasta nos favoritos do navegador para começar."
+      ? t("Crie uma pasta nos favoritos do navegador para começar.")
       : selectedId === LOOSE_BOOKMARKS_ID
-        ? "Não há favoritos diretamente nos contêineres do navegador."
-        : "Esta pasta ainda não contém favoritos.";
+        ? t("Não há favoritos diretamente nos contêineres do navegador.")
+        : t("Esta pasta ainda não contém favoritos.");
     elements.bookmarkGrid.append(empty);
     return;
   }
@@ -181,7 +183,7 @@ async function loadBookmarks() {
     elements.bookmarkGrid.replaceChildren();
     const message = document.createElement("p");
     message.className = "empty-state";
-    message.textContent = "Não foi possível carregar os favoritos. Confira a permissão de favoritos da extensão.";
+    message.textContent = t("Não foi possível carregar os favoritos. Confira a permissão de favoritos da extensão.");
     elements.bookmarkGrid.append(message);
     elements.bookmarkGrid.setAttribute("aria-busy", "false");
   } finally {
@@ -190,6 +192,7 @@ async function loadBookmarks() {
   }
 }
 
+await initializeLanguage();
 const appearance = await initializeAppearance();
 elements.searchForm.addEventListener("submit", event => {
   event.preventDefault();

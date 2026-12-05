@@ -9,6 +9,7 @@ async function importSource(path) {
 const treeModule = await importSource("../src/modules/bookmarks/tree.js");
 const faviconModule = await importSource("../src/modules/bookmarks/favicons.js");
 const settingModule = await importSource("../src/modules/appearance/settings.js");
+const i18nModule = await importSource("../src/modules/i18n.js");
 const storageValues = new Map();
 globalThis.chrome = { storage: { local: {
   async get(key) { return { [key]: storageValues.get(key) }; },
@@ -74,6 +75,23 @@ test("normalização limita valores inválidos e mantém mecanismos e modos perm
   assert.equal(settings.grid.columns, 12);
   assert.equal(settings.grid.align, "center");
   assert.equal(settings.components.bookmarks.mode, "custom");
+});
+
+test("idioma padrão é inglês e a interface pode alternar para português", () => {
+  assert.equal(i18nModule.normalizeLanguage(undefined), "en");
+  assert.equal(i18nModule.normalizeLanguage("invalid"), "en");
+  assert.equal(i18nModule.normalizeLanguage("pt-BR"), "pt-BR");
+  assert.equal(i18nModule.translateText("Personalizar espaço", "en"), "Customize your space");
+  assert.equal(i18nModule.translateText("Customize your space", "pt-BR"), "Personalizar espaço");
+  assert.equal(i18nModule.translateText("Nome de pasta do usuário", "en"), "Nome de pasta do usuário");
+});
+
+test("preferência de idioma é salva e recuperada localmente com fallback seguro", async () => {
+  assert.equal(await i18nModule.loadLanguage(), "en");
+  await i18nModule.saveLanguage("pt-BR");
+  assert.equal(await i18nModule.loadLanguage(), "pt-BR");
+  await i18nModule.saveLanguage("xx");
+  assert.equal(await i18nModule.loadLanguage(), "en");
 });
 
 test("transparência de borda é independente por componente e valores inválidos voltam ao padrão", () => {
@@ -184,6 +202,9 @@ test("manifest permanece MV3 e declara a permissão necessária para favicons", 
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.permissions, ["bookmarks", "storage", "favicon"]);
   assert.equal(manifest.chrome_url_overrides.newtab, "src/newtab/newtab.html");
+  const html = await readFile(new URL("../src/newtab/newtab.html", import.meta.url), "utf8");
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /id="language-select"/);
 });
 
 test("wallpaper-store grava, lê e remove o Blob original usando IndexedDB", async () => {

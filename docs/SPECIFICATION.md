@@ -1,6 +1,8 @@
 # Órbita — Especificação técnica
 
-**Versão:** 0.1.0 · **Plataforma:** Brave e Chromium com Manifest V3 · **Idioma atual:** português
+**Especificação técnica (Português — Brasil)**
+
+**Versão:** 0.1.0 · **Plataforma:** Brave e Chromium com Manifest V3 · **Idioma padrão da interface:** inglês (português do Brasil selecionável)
 
 ## 1. Visão geral
 
@@ -83,3 +85,32 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 ## 8. Escopo não incluído
 
 A extensão não altera a transparência da barra de abas ou endereço do navegador.
+
+---
+
+# Technical specification (English)
+
+**Version:** 0.1.0 · **Platform:** Brave and Chromium with Manifest V3 · **Default UI language:** English (Brazilian Portuguese available in settings)
+
+## Overview
+
+Órbita replaces the new tab with a local Speed Dial page, hierarchical bookmark navigation, configurable search, and customizable appearance. Its design uses local wallpapers, soft black, cool gray, lavender, and restrained purple. The extension stays lightweight and has no telemetry.
+
+## Interface and navigation
+
+- Categories, search, and the bookmark grid remain horizontally centered. A customizable wallpaper fills the page.
+- Real folders inside Chromium's technical bookmark containers become categories, while the containers themselves stay hidden. There is no general “All” category. Root-level bookmarks remain accessible through the contextual “Unfiled bookmarks” category.
+- Subfolders preserve their hierarchy. The last valid category is restored when a new tab opens. Bookmark access is read-only.
+- The UI defaults to English. Brazilian Portuguese can be selected under **Settings → Panel → Language**; the preference is stored locally. User-created bookmark and folder names are never translated.
+- Google is the default search provider, with Bing and DuckDuckGo also available. Queries go to the selected provider only when submitted.
+
+## Customization and persistence
+
+- Local wallpapers can be previewed and are stored in IndexedDB as the original image, without lossy conversion.
+- Preferences, language, and the last selected category are stored in `chrome.storage.local`.
+- Component dimensions, colors, positions, opacity, and blur are configurable. Settings export/import files are processed locally.
+- The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
+
+## Privacy and security
+
+Bookmarks, preferences, and images are never sent to the developer. Favicons are requested from Brave/Chromium itself. Only allowed URL schemes can be opened, and the extension never creates or modifies bookmarks.

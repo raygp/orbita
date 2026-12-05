@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Órbita — Your Digital Space",
   "version": "0.1.0",
-  "description": "Uma nova aba personalizável para organizar seus favoritos.",
+  "description": "A customizable new tab for your bookmarks, with local wallpapers and privacy-first settings.",
   "permissions": ["bookmarks", "storage", "favicon"],
   "icons": {
     "16": "assets/icons/icon-16.png",

@@ -2,7 +2,7 @@
   "name": "orbita-new-tab",
   "version": "0.1.0",
   "private": true,
-  "description": "Órbita — Your Digital Space, uma nova aba local para Brave e Chromium.",
+  "description": "Órbita — Your Digital Space, a customizable local new tab for Brave and Chromium.",
   "scripts": {
     "test": "node --test tests/orbita.test.mjs",
     "check": "node scripts/check.mjs",

@@ -34,6 +34,12 @@
 - Exportação e importação local das configurações e do papel de parede só devem ser alteradas conforme solicitação explícita; arquivos devem ser validados antes de restaurar.
 - Não remova funcionalidades que já funcionem sem justificar a mudança.
 
+## Idiomas
+
+- A interface da extensão usa inglês por padrão e oferece português do Brasil no painel de configurações.
+- A preferência de idioma fica em `chrome.storage.local` e é aplicada sem traduzir nomes de pastas, favoritos ou outros dados do usuário.
+- Documentação voltada ao público deve estar disponível em inglês e português do Brasil.
+
 ## Desenvolvimento
 
 1. Leia esta orientação, a especificação e os arquivos envolvidos antes de editar.

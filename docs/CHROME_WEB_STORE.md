@@ -1,4 +1,30 @@
-# Preparação para a Chrome Web Store
+# Chrome Web Store submission guide
+
+## Suggested listing copy (English)
+
+**Name:** Órbita — Your Digital Space
+
+**Short description:** A customizable, privacy-first new tab for your browser bookmarks.
+
+**Description:** Órbita turns your new tab into a local Speed Dial, inspired by Vivaldi's browsing experience and built with its own visual identity. Browse real bookmark folders and subfolders, search the web with your chosen provider, and customize tiles, colors, transparency, layout, and local wallpaper. Bookmarks are read-only. Preferences and images stay on your device; the extension has no telemetry and does not send this data to the developer.
+
+**Single purpose:** Replace the new tab with a customizable local dashboard for read-only bookmark navigation and user-initiated web search.
+
+## Before submission
+
+- [ ] Create the store listing using the maintainer's real account and contact details.
+- [ ] Publish `PRIVACY.md` at a stable public URL and enter it in the privacy section.
+- [ ] Review data declarations and justify permissions against the submitted build.
+- [ ] Capture a real Brave/Chromium screenshot without personal data; do not present mockups as a running build.
+- [ ] Check listing name, description, language, category, support contact, and version.
+- [ ] Run `npm test`, `npm run check`, and `npm run package`; inspect the ZIP and install it in a clean test profile.
+- [ ] Submit through the Developer Dashboard and wait for review. This repository does not submit automatically.
+
+Store requirements can change; confirm current requirements in the Developer Dashboard and official documentation before submission.
+
+---
+
+# Preparação para a Chrome Web Store (Português — Brasil)
 
 ## Texto sugerido para a listagem (pt-BR)
 
