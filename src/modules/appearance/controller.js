@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, applySettings, loadSettings, normalizeSettings, saveSettings } from "./settings.js";
 import { createSettingsBackup, parseSettingsBackup } from "./settings.js";
-import { deleteWallpaper, readWallpaper, writeWallpaper } from "./wallpaper-store.js";
+import { deleteWallpaper, readWallpaper, readWallpaperPreview, writeWallpaper, writeWallpaperPreview } from "./wallpaper-store.js";
+import { createWallpaperPreview } from "./wallpaper-preview.js";
 import { currentLanguage, translateText } from "../i18n.js";
 
 const dialog = document.querySelector("#settings-panel");
@@ -108,12 +109,30 @@ function updateTabFromKeyboard(event) {
 }
 
 async function restoreWallpaper() {
+  if (!settings.wallpaper.enabled) return;
   try {
+    const cachedPreview = await readWallpaperPreview();
+    if (cachedPreview instanceof Blob && cachedPreview.type === "image/webp") {
+      storedUrl = URL.createObjectURL(cachedPreview);
+      wallpaperStatus.textContent = "Papel de parede local carregado.";
+      apply();
+      return;
+    }
+
     const blob = await readWallpaper();
-    if (settings.wallpaper.enabled && blob instanceof Blob && blob.type.startsWith("image/")) {
+    if (blob instanceof Blob && blob.type.startsWith("image/")) {
       storedUrl = URL.createObjectURL(blob);
       wallpaperStatus.textContent = "Papel de parede local carregado.";
-    } else if (settings.wallpaper.enabled) {
+      apply();
+      const optimized = await createWallpaperPreview(blob);
+      if (optimized !== blob) {
+        await writeWallpaperPreview(optimized);
+        const optimizedUrl = URL.createObjectURL(optimized);
+        URL.revokeObjectURL(storedUrl);
+        storedUrl = optimizedUrl;
+        apply();
+      }
+    } else {
       settings.wallpaper.enabled = false;
       await saveSettings(settings);
     }
@@ -162,9 +181,12 @@ async function applyWallpaper() {
   button.disabled = true;
   wallpaperStatus.textContent = "Salvando imagem original no dispositivo…";
   try {
-    await writeWallpaper(selectedFile);
+    const original = selectedFile;
+    const optimized = await createWallpaperPreview(original);
+    await writeWallpaper(original, optimized);
     if (storedUrl) URL.revokeObjectURL(storedUrl);
-    storedUrl = previewUrl;
+    storedUrl = optimized === original ? previewUrl : URL.createObjectURL(optimized);
+    if (storedUrl !== previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     selectedFile = null;
     settings.wallpaper.enabled = true;
@@ -266,12 +288,13 @@ async function importSettingsFile(file) {
       return;
     }
 
+    const importedPreview = imported.wallpaper ? await createWallpaperPreview(imported.wallpaper) : null;
     clearTimeout(saveTimer);
     await saveQueue;
     const previousSettings = structuredClone(settings);
     const previousWallpaper = await readWallpaper();
     try {
-      if (imported.wallpaper) await writeWallpaper(imported.wallpaper);
+      if (imported.wallpaper) await writeWallpaper(imported.wallpaper, importedPreview);
       else await deleteWallpaper();
       await saveSettings(imported.settings);
     } catch (error) {
@@ -287,7 +310,7 @@ async function importSettingsFile(file) {
 
     if (storedUrl) URL.revokeObjectURL(storedUrl);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    storedUrl = imported.wallpaper ? URL.createObjectURL(imported.wallpaper) : null;
+    storedUrl = importedPreview ? URL.createObjectURL(importedPreview) : null;
     previewUrl = null;
     selectedFile = null;
     previewGeneration += 1;
@@ -313,7 +336,8 @@ export async function initializeAppearance() {
   }
   syncFields();
   apply();
-  await restoreWallpaper();
+  // Wallpaper storage is secondary to the new-tab interface; restore it in the background.
+  void restoreWallpaper();
   window.addEventListener("resize", apply, { passive: true });
   for (const field of document.querySelectorAll("[data-setting]")) {
     field.addEventListener(field.type === "range" || field.type === "color" ? "input" : "change", () => handleField(field));

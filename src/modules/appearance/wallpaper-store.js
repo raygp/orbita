@@ -1,6 +1,9 @@
 const DATABASE_NAME = "orbita-local-media";
 const STORE_NAME = "wallpapers";
 const WALLPAPER_KEY = "active";
+const WALLPAPER_PREVIEW_KEY = "active-preview-v3";
+const LEGACY_WALLPAPER_PREVIEW_KEY = "active-preview";
+const PREVIOUS_WALLPAPER_PREVIEW_KEY = "active-preview-v2";
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -42,10 +45,33 @@ export function readWallpaper() {
   return transact("readonly", store => store.get(WALLPAPER_KEY));
 }
 
-export function writeWallpaper(blob) {
-  return transact("readwrite", store => store.put(blob, WALLPAPER_KEY));
+export function readWallpaperPreview() {
+  return transact("readonly", store => store.get(WALLPAPER_PREVIEW_KEY));
+}
+
+export function writeWallpaper(blob, preview = null) {
+  return transact("readwrite", store => {
+    store.put(blob, WALLPAPER_KEY);
+    if (preview instanceof Blob) store.put(preview, WALLPAPER_PREVIEW_KEY);
+    else store.delete(WALLPAPER_PREVIEW_KEY);
+    store.delete(LEGACY_WALLPAPER_PREVIEW_KEY);
+    store.delete(PREVIOUS_WALLPAPER_PREVIEW_KEY);
+  });
+}
+
+export function writeWallpaperPreview(blob) {
+  return transact("readwrite", store => {
+    store.put(blob, WALLPAPER_PREVIEW_KEY);
+    store.delete(LEGACY_WALLPAPER_PREVIEW_KEY);
+    store.delete(PREVIOUS_WALLPAPER_PREVIEW_KEY);
+  });
 }
 
 export function deleteWallpaper() {
-  return transact("readwrite", store => store.delete(WALLPAPER_KEY));
+  return transact("readwrite", store => {
+    store.delete(WALLPAPER_KEY);
+    store.delete(WALLPAPER_PREVIEW_KEY);
+    store.delete(LEGACY_WALLPAPER_PREVIEW_KEY);
+    store.delete(PREVIOUS_WALLPAPER_PREVIEW_KEY);
+  });
 }

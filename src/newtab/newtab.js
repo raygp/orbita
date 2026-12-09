@@ -1,6 +1,5 @@
 import { initializeAppearance } from "../modules/appearance/controller.js";
 import {
-  chooseValidCategory,
   getCategoryBookmarks,
   getFolderPath,
   getLooseBookmarks,
@@ -30,6 +29,7 @@ let selectedId = null;
 let loading = false;
 let reloadPending = false;
 let ready = false;
+let categoryChanged = false;
 
 function safeBookmarkUrl(value) {
   try {
@@ -50,6 +50,7 @@ function t(text) { return translateText(text, currentLanguage()); }
 
 function selectCategory(id) {
   selectedId = id;
+  categoryChanged = true;
   void chrome.storage.local.set({ [LAST_CATEGORY_KEY]: id }).catch(error => {
     console.error("Órbita: não foi possível salvar a categoria atual.", error);
   });
@@ -151,33 +152,39 @@ function render() {
 async function loadBookmarks() {
   if (loading) { reloadPending = true; return; }
   loading = true;
+  let rendered = false;
   try {
     const result = await chrome.bookmarks.getTree();
     tree = Array.isArray(result) ? result : [];
     ({ folders, parents } = indexFolderTree(tree));
     if (!ready) {
-      let requestedId = null;
-      try {
-        const saved = await chrome.storage.local.get(LAST_CATEGORY_KEY);
-        requestedId = saved[LAST_CATEGORY_KEY] ?? null;
-      } catch (error) {
+      const requestedCategory = chrome.storage.local.get(LAST_CATEGORY_KEY).catch(error => {
         console.error("Órbita: não foi possível ler a última categoria; usando a primeira disponível.", error);
-      }
-      selectedId = chooseValidCategory(requestedId, tree);
-      ready = true;
-      if (selectedId !== requestedId) await chrome.storage.local.set({ [LAST_CATEGORY_KEY]: selectedId }).catch(error => {
-        console.error("Órbita: não foi possível salvar a categoria inicial.", error);
+        return {};
       });
+      selectedId = chooseAvailableCategory(null);
+      ready = true;
+      render();
+      rendered = true;
+      const saved = await requestedCategory;
+      const requestedId = saved[LAST_CATEGORY_KEY] ?? null;
+      if (!categoryChanged) {
+        const preferredId = chooseAvailableCategory(requestedId);
+        if (preferredId !== selectedId) {
+          selectedId = preferredId;
+          render();
+          rendered = true;
+        }
+      }
+      if (selectedId !== requestedId) void saveSelectedCategory(selectedId, "inicial");
     } else {
-      const valid = chooseValidCategory(selectedId, tree);
+      const valid = chooseAvailableCategory(selectedId);
       if (valid !== selectedId) {
         selectedId = valid;
-        await chrome.storage.local.set({ [LAST_CATEGORY_KEY]: selectedId }).catch(error => {
-          console.error("Órbita: não foi possível salvar a categoria após a atualização.", error);
-        });
+        void saveSelectedCategory(selectedId, "após a atualização");
       }
     }
-    render();
+    if (!rendered) render();
   } catch (error) {
     console.error("Órbita: não foi possível carregar os favoritos.", error);
     elements.bookmarkGrid.replaceChildren();
@@ -192,19 +199,38 @@ async function loadBookmarks() {
   }
 }
 
-await initializeLanguage();
-const appearance = await initializeAppearance();
+function chooseAvailableCategory(requestedId) {
+  const loose = getLooseBookmarks(tree);
+  if (requestedId === LOOSE_BOOKMARKS_ID && loose.length) return requestedId;
+  if (requestedId !== null && folders.has(requestedId)) return requestedId;
+  return getRootFolders(tree)[0]?.id ?? (loose.length ? LOOSE_BOOKMARKS_ID : null);
+}
+
+function saveSelectedCategory(id, context) {
+  void chrome.storage.local.set({ [LAST_CATEGORY_KEY]: id }).catch(error => {
+    console.error(`Órbita: não foi possível salvar a categoria ${context}.`, error);
+  });
+}
+
+let appearance = null;
 elements.searchForm.addEventListener("submit", event => {
   event.preventDefault();
   const query = elements.searchInput.value.trim();
   if (!query) return;
-  const searchUrl = new URL(providers[appearance.getSettings().search.engine] || providers.google);
+  const engine = appearance?.getSettings()?.search?.engine;
+  const searchUrl = new URL(providers[engine] || providers.google);
   searchUrl.searchParams.set("q", query);
   window.location.assign(searchUrl.toString());
+});
+
+// Start independent startup work without making bookmarks wait for settings or wallpaper I/O.
+void initializeLanguage();
+void initializeAppearance().then(result => { appearance = result; }).catch(error => {
+  console.error("Órbita: não foi possível inicializar a aparência.", error);
 });
 
 for (const eventName of ["onCreated", "onRemoved", "onChanged", "onMoved", "onChildrenReordered", "onImportEnded"]) {
   const event = chrome.bookmarks[eventName];
   event?.addListener(loadBookmarks);
 }
-await loadBookmarks();
+void loadBookmarks();
