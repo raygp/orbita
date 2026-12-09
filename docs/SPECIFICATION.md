@@ -57,7 +57,7 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 ### 5.2 Layout e componentes
 
 - Posições verticais independentes para categorias, pesquisa e grade são deslocamentos relativos à altura da janela.
-- Configurar colunas, largura máxima, distribuição horizontal, dimensão dos cartões, gaps X/Y e alinhamento central das linhas incompletas.
+- Configurar o número de itens por linha (até 12, limitado pelo espaço disponível), largura máxima, distribuição horizontal, dimensão dos cartões, gaps X/Y e alinhamento central das linhas incompletas.
 - Categorias: fonte, altura, espaçamento, paddings, arredondamento, cores normal/selecionada, opacidade, borda e desfoque.
 - Pesquisa: largura, altura, fonte, ícone, padding, raio, fundo, borda, texto, placeholder, opacidade e desfoque.
 - Favoritos: largura, altura, favicon, texto, espaçamento, padding, raio, cores, opacidade e desfoque.
@@ -109,6 +109,7 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 - Local wallpapers can be previewed and are stored in IndexedDB as the original image, without lossy conversion.
 - Preferences, language, and the last selected category are stored in `chrome.storage.local`.
 - Component dimensions, colors, positions, opacity, and blur are configurable. Settings export/import files are processed locally.
+- The number of bookmark items per row is configurable up to 12 and adapts to the available screen width.
 - The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
 
 ## Privacy and security

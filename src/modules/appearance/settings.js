@@ -219,10 +219,10 @@ export function applySettings(settings, wallpaperUrl = null) {
   const viewportWidth = window.innerWidth || 1280;
   const shellPadding = viewportWidth <= 600 ? 32 : Math.min(64, Math.max(18, viewportWidth * 0.04)) * 2;
   const available = Math.max(240, viewportWidth - shellPadding);
-  const columnLimit = viewportWidth <= 390 ? 2 : viewportWidth <= 600 ? 3 : viewportWidth <= 800 ? 4 : viewportWidth <= 1100 ? 6 : 12;
-  const columnsBySpace = Math.max(1, Math.floor((available + grid.gapX) / (56 + grid.gapX)));
-  const columns = Math.min(grid.columns, columnLimit, columnsBySpace);
-  const tileWidth = Math.max(56, Math.min(bookmarks.width, (available - grid.gapX * (columns - 1)) / columns));
+  const gridAvailable = Math.min(available, grid.maxWidth);
+  const columnsBySpace = Math.max(1, Math.floor((gridAvailable + grid.gapX) / (56 + grid.gapX)));
+  const columns = Math.min(grid.columns, columnsBySpace);
+  const tileWidth = Math.max(56, Math.min(bookmarks.width, (gridAvailable - grid.gapX * (columns - 1)) / columns));
   const naturalGridWidth = columns * tileWidth + grid.gapX * (columns - 1);
   const componentOpacity = (name, opacity) => {
     const mode = settings.components?.[name]?.mode;
@@ -259,7 +259,7 @@ export function applySettings(settings, wallpaperUrl = null) {
     "--bookmark-radius": `${bookmarks.radius}px`, "--bookmark-text": bookmarks.text,
     "--bookmark-background": rgba(bookmarks.background, componentOpacity("bookmarks", bookmarks.opacity)), "--bookmark-border": rgba(bookmarks.border, bookmarks.borderTransparent ? 0 : bookmarks.borderOpacity),
     "--bookmark-accent": bookmarks.accent, "--bookmark-blur": `${bookmarks.blur}px`,
-    "--grid-columns": String(columns), "--grid-max-width": `${Math.min(grid.maxWidth, available, naturalGridWidth)}px`,
+    "--grid-columns": String(columns), "--grid-max-width": `${Math.min(gridAvailable, naturalGridWidth)}px`,
     "--grid-gap-x": `${grid.gapX}px`, "--grid-gap-y": `${grid.gapY}px`, "--grid-align": grid.align,
     "--panel-background": rgba(colors.panels.background, componentOpacity("panels", colors.panels.opacity)), "--panel-text": colors.panels.text,
     "--panel-border": rgba(colors.panels.border, colors.panels.borderTransparent ? 0 : colors.panels.borderOpacity), "--panel-control": colors.panels.control,
