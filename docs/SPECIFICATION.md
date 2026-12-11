@@ -25,7 +25,7 @@
 - Os contêineres técnicos não aparecem como categorias.
 - Não existe categoria geral “Todos” nem equivalente geral.
 - Favoritos diretamente nos contêineres técnicos são apresentados em “Favoritos sem pasta”, somente quando existem.
-- Subpastas permanecem navegáveis com indicação contextual da hierarquia; cada pasta exibe seus favoritos diretos.
+- Subpastas podem ser aninhadas em qualquer profundidade e permanecem navegáveis por uma trilha contextual; cada pasta exibe seus favoritos diretos e atalhos para suas subpastas.
 - Ao abrir uma nova aba, restaurar a última categoria válida. Se ela não existir, escolher a primeira categoria real, ou a categoria de favoritos sem pasta quando for a única opção. Sem pastas ou favoritos, apresentar estado vazio.
 - Pastas vazias e títulos ausentes possuem rótulos/estados claros. Atualizações da árvore do navegador refletem-se na página.
 
@@ -100,7 +100,7 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 
 - Categories, search, and the bookmark grid remain horizontally centered. A customizable wallpaper fills the page.
 - Real folders inside Chromium's technical bookmark containers become categories, while the containers themselves stay hidden. There is no general “All” category. Root-level bookmarks remain accessible through the contextual “Unfiled bookmarks” category.
-- Subfolders preserve their hierarchy. The last valid category is restored when a new tab opens. Bookmark access is read-only.
+- Folders can be nested to any depth and remain navigable through a contextual breadcrumb; each folder shows its direct bookmarks and shortcuts to its child folders. The last valid category is restored when a new tab opens. Bookmark access is read-only.
 - The UI defaults to English. Brazilian Portuguese can be selected under **Settings → Panel → Language**; the preference is stored locally. User-created bookmark and folder names are never translated.
 - Google is the default search provider, with Bing and DuckDuckGo also available. Queries go to the selected provider only when submitted.
 

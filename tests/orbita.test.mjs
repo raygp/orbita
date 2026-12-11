@@ -20,7 +20,10 @@ const treeFixture = () => [{ id: "0", children: [
   { id: "1", title: "Bookmarks bar", children: [
     { id: "10", title: "Dia a Dia", children: [
       { id: "11", title: "Portal", url: "https://example.com" },
-      { id: "12", title: "Ferramentas", children: [{ id: "13", title: "Editor", url: "https://editor.example" }] },
+      { id: "12", title: "Ferramentas", children: [
+        { id: "13", title: "Editor", url: "https://editor.example" },
+        { id: "16", title: "Desenvolvimento", children: [{ id: "17", title: "Referências", children: [{ id: "18", title: "Documentação", url: "https://docs.example" }] }] }
+      ] },
       { id: "14", title: "Vazia", children: [] }
     ] },
     { id: "15", title: "Sem título", url: "https://untitled.example" }
@@ -40,6 +43,8 @@ test("categorias usam pastas reais de todos os contêineres sem expor os contêi
   assert.equal(folders.has("1"), false);
   assert.equal(folders.has("2"), false);
   assert.deepEqual(treeModule.getFolderPath("12", folders, parents).map(folder => folder.title), ["Dia a Dia", "Ferramentas"]);
+  assert.deepEqual(treeModule.getFolderPath("17", folders, parents).map(folder => folder.title), ["Dia a Dia", "Ferramentas", "Desenvolvimento", "Referências"]);
+  assert.equal(treeModule.getCategoryBookmarks("17", tree, folders)[0].id, "18");
   assert.equal(treeModule.getCategoryBookmarks("10", tree, folders).length, 1);
   assert.equal(treeModule.getCategoryBookmarks("12", tree, folders)[0].id, "13");
   assert.deepEqual(treeModule.getCategoryBookmarks("14", tree, folders), []);

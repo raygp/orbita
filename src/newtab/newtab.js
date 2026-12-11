@@ -5,6 +5,7 @@ import {
   getLooseBookmarks,
   getRootFolders,
   indexFolderTree,
+  isFolder,
   LOOSE_BOOKMARKS_ID
 } from "../modules/bookmarks/tree.js";
 import { getFaviconUrl } from "../modules/bookmarks/favicons.js";
@@ -78,14 +79,44 @@ function renderFolderNavigation() {
   elements.folderNavigation.replaceChildren();
   if (!selectedId || selectedId === LOOSE_BOOKMARKS_ID) return;
   const path = getFolderPath(selectedId, folders, parents);
-  path.slice(0, -1).forEach(folder => {
-    const item = button(folder.title?.trim() || t("Pasta sem nome"), "folder-button", () => selectCategory(folder.id));
+  const appendSeparator = () => {
+    const separator = document.createElement("span");
+    separator.className = "folder-separator";
+    separator.setAttribute("aria-hidden", "true");
+    separator.textContent = "›";
+    elements.folderNavigation.append(separator);
+  };
+  path.forEach((folder, index) => {
+    const title = folder.title?.trim() || t("Pasta sem nome");
+    if (index > 0) appendSeparator();
+    if (index === path.length - 1) {
+      const current = document.createElement("span");
+      current.className = "folder-current";
+      current.textContent = title;
+      current.setAttribute("aria-current", "location");
+      elements.folderNavigation.append(current);
+      return;
+    }
+    const item = button(title, "folder-button", () => selectCategory(folder.id));
+    item.title = title;
     elements.folderNavigation.append(item);
   });
   const folder = folders.get(selectedId);
-  for (const child of folder?.children || []) {
-    if (!Array.isArray(child.children)) continue;
-    elements.folderNavigation.append(button(`› ${child.title?.trim() || t("Pasta sem nome")}`, "folder-button", () => selectCategory(child.id)));
+  const childFolders = (folder?.children || []).filter(isFolder);
+  if (childFolders.length) appendSeparator();
+  for (const [index, child] of childFolders.entries()) {
+    if (index > 0) {
+      const separator = document.createElement("span");
+      separator.className = "folder-separator folder-choice-separator";
+      separator.setAttribute("aria-hidden", "true");
+      separator.textContent = "·";
+      elements.folderNavigation.append(separator);
+    }
+    const title = child.title?.trim() || t("Pasta sem nome");
+    const item = button(title, "folder-button", () => selectCategory(child.id));
+    item.title = title;
+    item.setAttribute("aria-label", `${t("Abrir pasta")}: ${title}`);
+    elements.folderNavigation.append(item);
   }
 }
 
