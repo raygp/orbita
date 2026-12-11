@@ -86,10 +86,11 @@ function renderFolderNavigation() {
     separator.textContent = "›";
     elements.folderNavigation.append(separator);
   };
-  path.forEach((folder, index) => {
+  // Top-level folders are already visible in the category row.
+  path.slice(1).forEach((folder, index) => {
     const title = folder.title?.trim() || t("Pasta sem nome");
     if (index > 0) appendSeparator();
-    if (index === path.length - 1) {
+    if (index === path.length - 2) {
       const current = document.createElement("span");
       current.className = "folder-current";
       current.textContent = title;
@@ -103,7 +104,7 @@ function renderFolderNavigation() {
   });
   const folder = folders.get(selectedId);
   const childFolders = (folder?.children || []).filter(isFolder);
-  if (childFolders.length) appendSeparator();
+  if (childFolders.length && path.length > 1) appendSeparator();
   for (const [index, child] of childFolders.entries()) {
     if (index > 0) {
       const separator = document.createElement("span");
