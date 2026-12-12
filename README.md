@@ -36,7 +36,7 @@
 - Reads the browser bookmark tree and refreshes the page when bookmarks change.
 - Uses browser-provided favicons and supports HTTP, HTTPS, FTP, and file links.
 - Includes Google, Bing, and DuckDuckGo as configurable search providers.
-- Stores the original wallpaper locally and offers layout, color, opacity, and blur controls.
+- Stores and displays the original wallpaper locally without re-encoding it; offers layout, color, opacity, and blur controls.
 - Supports English by default and Brazilian Portuguese in **Settings → Panel → Language**.
 - Exports and imports settings and wallpaper through local files.
 - Uses native JavaScript, HTML, CSS, and Manifest V3, with no telemetry or required remote services.
@@ -147,7 +147,7 @@ O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão 
 - Lê a árvore de favoritos do navegador e atualiza a página quando ela muda.
 - Usa favicons fornecidos pelo navegador e aceita links HTTP, HTTPS, FTP e arquivo.
 - Oferece Google, Bing e DuckDuckGo como mecanismos de pesquisa configuráveis.
-- Armazena o papel de parede original localmente e permite ajustar layout, cores, opacidade e desfoque.
+- Armazena e exibe o papel de parede original localmente, sem recodificá-lo; permite ajustar layout, cores, opacidade e desfoque.
 - Usa inglês por padrão e oferece português do Brasil em **Configurações → Painel → Idioma**.
 - Exporta e importa configurações e papel de parede por arquivos locais.
 - Usa JavaScript, HTML, CSS e Manifest V3 nativos, sem telemetria ou serviços remotos obrigatórios.

@@ -4,20 +4,28 @@ export function isFolder(node) {
   return Array.isArray(node?.children);
 }
 
-function technicalContainers(tree) {
-  return (tree || []).flatMap(root => root?.children || []);
+function* technicalContainers(tree) {
+  for (const root of tree || []) {
+    for (const container of root?.children || []) yield container;
+  }
 }
 
 export function getRootFolders(tree) {
-  return technicalContainers(tree).flatMap(container =>
-    (container.children || []).filter(isFolder)
-  );
+  const folders = [];
+  for (const container of technicalContainers(tree)) {
+    for (const node of container.children || []) if (isFolder(node)) folders.push(node);
+  }
+  return folders;
 }
 
 export function getLooseBookmarks(tree) {
-  return technicalContainers(tree).flatMap(container =>
-    (container.children || []).filter(node => !isFolder(node) && node?.url)
-  );
+  const bookmarks = [];
+  for (const container of technicalContainers(tree)) {
+    for (const node of container.children || []) {
+      if (!isFolder(node) && node?.url) bookmarks.push(node);
+    }
+  }
+  return bookmarks;
 }
 
 export function indexFolderTree(tree) {
@@ -25,14 +33,19 @@ export function indexFolderTree(tree) {
   const parents = new Map();
   const stack = [];
   for (const container of technicalContainers(tree)) {
-    for (const node of [...(container.children || [])].reverse()) stack.push({ node, parent: null });
+    const children = container.children || [];
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      stack.push({ node: children[index], parent: null });
+    }
   }
   while (stack.length) {
     const { node, parent } = stack.pop();
     if (!isFolder(node)) continue;
     folders.set(node.id, node);
     if (parent !== null) parents.set(node.id, parent);
-    for (const child of [...node.children].reverse()) stack.push({ node: child, parent: node.id });
+    for (let index = node.children.length - 1; index >= 0; index -= 1) {
+      stack.push({ node: node.children[index], parent: node.id });
+    }
   }
   return { folders, parents };
 }
@@ -43,10 +56,10 @@ export function getFolderPath(folderId, folders, parents) {
   let id = folderId;
   while (id && folders.has(id) && !visited.has(id)) {
     visited.add(id);
-    path.unshift(folders.get(id));
+    path.push(folders.get(id));
     id = parents.get(id);
   }
-  return path;
+  return path.reverse();
 }
 
 export function getDirectBookmarks(folder) {

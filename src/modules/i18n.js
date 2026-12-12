@@ -81,9 +81,15 @@ export async function initializeLanguage() {
     try { await saveLanguage(language); }
     catch (error) { console.error("Órbita: could not save language preference.", error); }
   });
+  const dynamicStatuses = new Set(document.querySelectorAll("#wallpaper-status, #settings-transfer-status, #settings-save-status"));
   const observer = new MutationObserver(records => {
-    if (records.some(record => record.type === "childList" || record.type === "characterData")) applyLanguage(language);
+    for (const record of records) {
+      const status = record.target.nodeType === Node.TEXT_NODE ? record.target.parentElement : record.target;
+      if (!status || !dynamicStatuses.has(status)) continue;
+      const translated = translateText(status.textContent, language);
+      if (translated !== status.textContent) status.textContent = translated;
+    }
   });
-  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+  for (const status of dynamicStatuses) observer.observe(status, { childList: true, characterData: true, subtree: true });
   return language;
 }

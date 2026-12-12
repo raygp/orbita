@@ -215,34 +215,32 @@ test("manifest permanece MV3 e declara a permissão necessária para favicons", 
 test("wallpaper-store grava, lê e remove o Blob original usando IndexedDB", async () => {
   const values = new Map();
   let storeExists = false;
+  const objectStore = {
+    put(value, key) { values.set(key, value); return { result: key }; },
+    get(key) { return { result: values.get(key) }; },
+    delete(key) { values.delete(key); return { result: undefined }; }
+  };
   const database = {
     objectStoreNames: { contains: () => storeExists },
-    createObjectStore() { storeExists = true; },
+    createObjectStore() { storeExists = true; return objectStore; },
     close() {},
     transaction() {
-      const tx = { objectStore: () => ({
-        put(value, key) { values.set(key, value); return { result: key }; },
-        get(key) { return { result: values.get(key) }; },
-        delete(key) { values.delete(key); return { result: undefined }; }
-      }) };
+      const tx = { objectStore: () => objectStore };
       queueMicrotask(() => tx.oncomplete?.());
       return tx;
     }
   };
   globalThis.indexedDB = { open() {
-    const request = { result: database };
+    const request = { result: database, transaction: { objectStore: () => objectStore } };
     queueMicrotask(() => { request.onupgradeneeded?.(); request.onsuccess?.(); });
     return request;
   } };
   const store = await importSource("../src/modules/appearance/wallpaper-store.js");
   const blob = new Blob([new Uint8Array([0, 1, 2, 255])], { type: "image/png" });
-  const preview = new Blob([new Uint8Array([1, 2, 3])], { type: "image/webp" });
-  await store.writeWallpaper(blob, preview);
+  await store.writeWallpaper(blob);
   const restored = await store.readWallpaper();
   assert.equal(restored, blob);
   assert.deepEqual(new Uint8Array(await restored.arrayBuffer()), new Uint8Array([0, 1, 2, 255]));
-  assert.equal(await store.readWallpaperPreview(), preview);
   await store.deleteWallpaper();
   assert.equal(await store.readWallpaper(), undefined);
-  assert.equal(await store.readWallpaperPreview(), undefined);
 });

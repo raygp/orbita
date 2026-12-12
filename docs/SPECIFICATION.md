@@ -52,6 +52,7 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 - Selecionar arquivo local e visualizar antes de aplicar; substituir ou remover a imagem.
 - Ajustar `cover`/`contain`, posições X/Y, escurecimento e cor alternativa.
 - Guardar o Blob original em IndexedDB, sem conversão com perda; guardar preferências em `chrome.storage.local`.
+- Exibir o Blob original diretamente, sem conversão ou cópia adicional. Cada nova aba faz uma leitura local do IndexedDB e deixa o navegador decodificar a imagem; uma migração remove prévias antigas em cache.
 - Falhas de decodificação, quota, leitura e escrita devem ser comunicadas sem perder a imagem previamente aplicada.
 
 ### 5.2 Layout e componentes
@@ -80,6 +81,7 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 - JavaScript/HTML/CSS nativos, sem framework ou dependência externa.
 - `backdrop-filter` é aprimoramento progressivo com fundos opacos alternativos.
 - Imagens de wallpaper são carregadas por Blob URL local e validadas antes de aplicar.
+- A restauração do wallpaper faz uma única leitura do Blob original; não cria bitmap, canvas ou cópia persistente em cada abertura. A tradução automática observa apenas mensagens dinâmicas de status, e o índice da árvore evita cópias temporárias dos arrays de filhos.
 - Layout adapta-se a larguras menores, respeita redução de movimento e evita rolagem horizontal.
 
 ## 8. Escopo não incluído
@@ -106,11 +108,12 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 
 ## Customization and persistence
 
-- Local wallpapers can be previewed and are stored in IndexedDB as the original image, without lossy conversion.
+- Local wallpapers are stored and displayed directly from the original Blob in IndexedDB, without conversion or a duplicate cache. Each new tab makes one local database read and lets the browser decode the image; a migration removes obsolete cached previews.
 - Preferences, language, and the last selected category are stored in `chrome.storage.local`.
 - Component dimensions, colors, positions, opacity, and blur are configurable. Settings export/import files are processed locally.
 - The number of bookmark items per row is configurable up to 12 and adapts to the available screen width.
 - The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
+- Wallpaper restoration reads the original Blob once and does not create a bitmap, canvas, or persistent copy on each tab. Automatic translation watches only dynamic status messages, and bookmark indexing avoids temporary copies of child arrays.
 
 ## Privacy and security
 
