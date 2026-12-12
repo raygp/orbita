@@ -82,6 +82,7 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 - `backdrop-filter` é aprimoramento progressivo com fundos opacos alternativos.
 - Imagens de wallpaper são carregadas por Blob URL local e validadas antes de aplicar.
 - A restauração do wallpaper faz uma única leitura do Blob original; não cria bitmap, canvas ou cópia persistente em cada abertura. A tradução automática observa apenas mensagens dinâmicas de status, e o índice da árvore evita cópias temporárias dos arrays de filhos.
+- Leituras atrasadas do IndexedDB não podem reaplicar um wallpaper antigo após troca, remoção ou importação; prévias de arquivos fora de ordem são descartadas. Conexões do IndexedDB fecham quando outra aba solicita uma atualização do banco.
 - Layout adapta-se a larguras menores, respeita redução de movimento e evita rolagem horizontal.
 
 ## 8. Escopo não incluído
@@ -114,6 +115,7 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 - The number of bookmark items per row is configurable up to 12 and adapts to the available screen width.
 - The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
 - Wallpaper restoration reads the original Blob once and does not create a bitmap, canvas, or persistent copy on each tab. Automatic translation watches only dynamic status messages, and bookmark indexing avoids temporary copies of child arrays.
+- Delayed IndexedDB reads cannot restore an outdated wallpaper after replacement, removal, or import; out-of-order file previews are discarded. IndexedDB connections close when another tab requests a database upgrade.
 
 ## Privacy and security
 

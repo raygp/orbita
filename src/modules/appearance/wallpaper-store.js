@@ -6,6 +6,7 @@ const OLD_PREVIEW_KEYS = ["active-preview", "active-preview-v2", "active-preview
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
+    let blocked = false;
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
     request.onupgradeneeded = () => {
       const store = request.result.objectStoreNames.contains(STORE_NAME)
@@ -13,9 +14,19 @@ function openDatabase() {
         : request.result.createObjectStore(STORE_NAME);
       for (const key of OLD_PREVIEW_KEYS) store.delete(key);
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      if (blocked) {
+        request.result.close();
+        return;
+      }
+      request.result.onversionchange = () => request.result.close();
+      resolve(request.result);
+    };
     request.onerror = () => reject(request.error || new Error("Falha ao abrir o armazenamento local."));
-    request.onblocked = () => reject(new Error("O armazenamento do papel de parede está ocupado."));
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error("O armazenamento do papel de parede está ocupado."));
+    };
   });
 }
 
