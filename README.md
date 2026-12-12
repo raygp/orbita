@@ -1,10 +1,30 @@
 <a id="english"></a>
 
-# Órbita — Your Digital Space
+<p align="center">
+  <img src="assets/icons/icon-128.png" alt="Órbita logo" width="112">
+</p>
 
-**A customizable new tab for Brave and Chromium, built around your browser bookmarks.** Órbita keeps bookmark data and personal settings on your device, with a local wallpaper, configurable search, and a quiet, space-inspired interface.
+<h1 align="center">Órbita — Your Digital Space</h1>
 
-[Português (Brasil)](#português-brasil)
+<p align="center"><strong>A customizable new tab for Brave and Chromium, built around your browser bookmarks.</strong><br>Local wallpapers, configurable search, and a quiet, space-inspired interface.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-0.1.0-9b87f5?style=for-the-badge" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/Manifest-V3-7654a6?style=for-the-badge" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/Browser-Brave%20%7C%20Chromium-51416f?style=for-the-badge" alt="Brave and Chromium">
+  <img src="https://img.shields.io/badge/Privacy-Local--first-342b43?style=for-the-badge" alt="Local-first privacy">
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#privacy-and-permissions">Privacy</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#português-brasil">Português</a>
+</p>
+
+> ⚠️ **Known limitation:** nested bookmark folders do not work reliably in the current version. See [details](#known-limitations) before relying on nested navigation.
 
 ## Project status
 
@@ -111,6 +131,15 @@ No license has been selected. Until a license is added, do not assume that the s
 ## Situação do projeto
 
 O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão atual é `0.1.0`. A navegação por subpastas dos favoritos não é confiável; consulte [Limitações conhecidas](#limitacoes-conhecidas) antes de depender dela.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Vers%C3%A3o-0.1.0-9b87f5?style=for-the-badge" alt="Versão 0.1.0">
+  <img src="https://img.shields.io/badge/Manifesto-V3-7654a6?style=for-the-badge" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/Navegador-Brave%20%7C%20Chromium-51416f?style=for-the-badge" alt="Brave e Chromium">
+  <img src="https://img.shields.io/badge/Privacidade-Local--first-342b43?style=for-the-badge" alt="Privacidade local">
+</p>
+
+> ⚠️ **Limitação conhecida:** subpastas dos favoritos não funcionam corretamente de forma confiável na versão atual. Veja [detalhes](#limitacoes-conhecidas) antes de depender da navegação aninhada.
 
 ## Recursos
 
