@@ -22,6 +22,7 @@ const providers = {
   google: "https://www.google.com/search", bing: "https://www.bing.com/search",
   duckduckgo: "https://duckduckgo.com/"
 };
+document.addEventListener("copy", event => event.preventDefault());
 const LAST_CATEGORY_KEY = "orbita.lastCategory.v1";
 let tree = [];
 let folders = new Map();
