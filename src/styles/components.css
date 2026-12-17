@@ -34,10 +34,10 @@ a.bookmark-card:hover { transform:translateY(-2px); border-color:color-mix(in sr
 .icon-button { display:grid; width:36px; height:36px; place-items:center; border:1px solid var(--panel-border); border-radius:12px; background:rgba(255,255,255,.025); color:var(--panel-text); font-size:22px; cursor:pointer; transition:background-color 160ms ease,border-color 160ms ease; }
 .icon-button:hover { border-color:rgba(210,214,224,.22); background:rgba(255,255,255,.08); }
 .settings-main { display:grid; min-height:0; grid-template-columns:220px minmax(0,1fr); }
-.settings-sidebar { min-width:0; padding:14px 10px; overflow:auto; border-right:1px solid var(--panel-border); background:rgba(8,9,12,.2); }
-.settings-tabs { display:flex; flex-direction:column; gap:18px; }
-.settings-tab-group { display:grid; gap:3px; }
-.settings-nav-label { margin:0 0 3px; padding:0 11px; color:#898e99; font-size:9px; font-weight:650; letter-spacing:.13em; }
+.settings-sidebar { min-width:0; padding:16px 11px; overflow:auto; border-right:1px solid var(--panel-border); background:rgba(8,9,12,.2); }
+.settings-tabs { display:flex; flex-direction:column; gap:12px; }
+.settings-tab-group { display:grid; gap:4px; padding:10px 7px 8px; border:1px solid rgba(220,224,234,.075); border-radius:13px; background:rgba(255,255,255,.018); }
+.settings-nav-label { margin:0 0 4px; padding:0 9px 8px; border-bottom:1px solid rgba(220,224,234,.09); color:#aeb3bd; font-size:9px; font-weight:650; letter-spacing:.14em; }
 .settings-tabs [data-settings-tab] { min-height:38px; padding:9px 11px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--orbita-muted); font-size:11px; text-align:left; cursor:pointer; transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
 .settings-tabs [data-settings-tab]:hover { color:var(--panel-text); background:rgba(255,255,255,.045); }
 .settings-tabs [aria-current=page] { border-color:rgba(220,224,234,.17); background:rgba(220,224,234,.12); color:var(--panel-text); box-shadow:inset 0 1px rgba(255,255,255,.055); }
@@ -94,9 +94,9 @@ a.bookmark-card:hover { transform:translateY(-2px); border-color:color-mix(in sr
   .settings-content { flex:1 1 auto; }
   .settings-heading { min-height:76px; padding:15px 18px; }
   .settings-sidebar { flex:0 0 auto; padding:8px; overflow:hidden; border-right:0; border-bottom:1px solid var(--panel-border); }
-  .settings-tabs { flex-direction:row; gap:5px; overflow-x:auto; scrollbar-width:none; }
+  .settings-tabs { flex-direction:row; align-items:stretch; gap:7px; overflow-x:auto; scrollbar-width:none; }
   .settings-tabs::-webkit-scrollbar { display:none; }
-  .settings-tab-group { display:contents; }
+  .settings-tab-group { display:flex; flex:0 0 auto; align-items:center; gap:4px; padding:5px; border:1px solid rgba(220,224,234,.09); border-radius:12px; background:rgba(255,255,255,.025); }
   .settings-nav-label { display:none; }
   .settings-tabs [data-settings-tab] { min-height:36px; padding:8px 11px; text-align:center; }
   .settings-section { padding:20px 18px 24px; }
