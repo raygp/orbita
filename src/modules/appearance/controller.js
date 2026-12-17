@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, applySettings, loadSettings, normalizeSettings, saveSettings } from "./settings.js";
 import { createSettingsBackup, parseSettingsBackup } from "./settings.js";
 import { deleteWallpaper, readWallpaper, writeWallpaper } from "./wallpaper-store.js";
-import { currentLanguage, translateText } from "../i18n.js";
+import { applyLanguage, currentLanguage, saveLanguage, translateText } from "../i18n.js";
 
 const dialog = document.querySelector("#settings-panel");
 const fileInput = document.querySelector("#wallpaper-file");
@@ -75,8 +75,8 @@ function handleField(field) {
 function activateTab(id) {
   for (const tab of document.querySelectorAll("[data-settings-tab]")) {
     const active = tab.dataset.settingsTab === id;
-    tab.setAttribute("aria-selected", String(active));
-    tab.tabIndex = active ? 0 : -1;
+    if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
   }
   for (const section of document.querySelectorAll("[data-settings-section]")) {
     section.hidden = section.dataset.settingsSection !== id;
@@ -93,8 +93,9 @@ function resetSection(section) {
     const enabled = settings.wallpaper.enabled;
     copyDefaultSection("wallpaper");
     settings.wallpaper.enabled = enabled;
-  } else if (section === "panels") {
-    settings.components.panels = structuredClone(DEFAULT_SETTINGS.components.panels);
+  } else if (section === "colors") {
+    copyDefaultSection("colors");
+    settings.wallpaper.background = DEFAULT_SETTINGS.wallpaper.background;
   } else if (Object.hasOwn(DEFAULT_SETTINGS, section)) {
     copyDefaultSection(section);
     if (Object.hasOwn(settings.components, section)) {
@@ -109,7 +110,10 @@ function resetSection(section) {
 function updateTabFromKeyboard(event) {
   const tabs = [...document.querySelectorAll("[data-settings-tab]")];
   const index = tabs.indexOf(event.currentTarget);
-  const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  const horizontal = document.querySelector(".settings-tabs")?.dataset.orientation === "horizontal";
+  const forward = horizontal ? "ArrowRight" : "ArrowDown";
+  const backward = horizontal ? "ArrowLeft" : "ArrowUp";
+  const step = event.key === forward ? 1 : event.key === backward ? -1 : 0;
   if (!step) return;
   event.preventDefault();
   const next = tabs[(index + step + tabs.length) % tabs.length];
@@ -254,8 +258,8 @@ async function exportSettingsFile() {
   try {
     clearTimeout(saveTimer);
     await persistNow();
-    const wallpaper = settings.wallpaper.enabled ? await readWallpaper() : null;
-    const backup = await createSettingsBackup(settings, wallpaper);
+    const wallpaper = await readWallpaper();
+    const backup = await createSettingsBackup(settings, wallpaper, currentLanguage());
     const file = new Blob([JSON.stringify(backup)], { type: "application/json" });
     const url = URL.createObjectURL(file);
     const link = document.createElement("a");
@@ -287,6 +291,8 @@ async function importSettingsFile(file) {
   try {
     const imported = parseSettingsBackup(await file.text());
     await validateWallpaperImage(imported.wallpaper);
+    const previousLanguage = currentLanguage();
+    const importedLanguage = imported.language ?? previousLanguage;
     const replaceWallpaper = imported.wallpaper
       ? "O papel de parede salvo também será substituído."
       : "O papel de parede atual será removido, pois não existe no arquivo.";
@@ -314,12 +320,19 @@ async function importSettingsFile(file) {
       if (imported.wallpaper) await writeWallpaper(imported.wallpaper);
       else await deleteWallpaper();
       await saveSettings(imported.settings);
+      await saveLanguage(importedLanguage);
     } catch (error) {
       try {
         if (previousWallpaper instanceof Blob) await writeWallpaper(previousWallpaper);
         else await deleteWallpaper();
       } catch (rollbackError) {
         console.error("Órbita: falha ao restaurar o papel de parede após importação incompleta.", rollbackError);
+      }
+      try {
+        await saveSettings(previousSettings);
+        await saveLanguage(previousLanguage);
+      } catch (rollbackError) {
+        console.error("Órbita: falha ao restaurar as preferências após importação incompleta.", rollbackError);
       }
       settings = previousSettings;
       throw error;
@@ -336,6 +349,7 @@ async function importSettingsFile(file) {
     settings = imported.settings;
     syncFields();
     apply();
+    applyLanguage(importedLanguage);
     wallpaperStatus.textContent = imported.wallpaper ? "Papel de parede restaurado do arquivo." : "Arquivo importado sem papel de parede.";
     transferStatus.textContent = "Configurações importadas com sucesso.";
     announce("Configurações importadas e salvas neste dispositivo.");
@@ -360,6 +374,13 @@ export async function initializeAppearance() {
   // Wallpaper storage is secondary to the new-tab interface; restore it in the background.
   void restoreWallpaper();
   window.addEventListener("resize", apply, { passive: true });
+  const settingsTabList = document.querySelector(".settings-tabs");
+  const settingsTabLayout = window.matchMedia("(max-width: 700px)");
+  const syncSettingsTabOrientation = () => {
+    settingsTabList.dataset.orientation = settingsTabLayout.matches ? "horizontal" : "vertical";
+  };
+  syncSettingsTabOrientation();
+  settingsTabLayout.addEventListener("change", syncSettingsTabOrientation);
   for (const field of document.querySelectorAll("[data-setting]")) {
     field.addEventListener(field.type === "range" || field.type === "color" ? "input" : "change", () => handleField(field));
   }

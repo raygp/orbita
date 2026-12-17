@@ -22,7 +22,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   },
   grid: { columns: 7, maxWidth: 1120, gapX: 24, gapY: 18, align: "center" },
   colors: {
-    text: "#f4effb", muted: "#c0b6cd", accent: "#c2a0eb",
+    text: "#f4effb", muted: "#c0b6cd", accent: "#c2a0eb", surface: "#171321", border: "#d8cce3",
+    selectedText: "#ffffff",
     panels: { background: "#171321", text: "#f4effb", border: "#d8cce3", control: "#24202b", accent: "#b9a0cd", opacity: 93, borderOpacity: 30, borderTransparent: false, blur: 22 }
   },
   components: {
@@ -89,7 +90,7 @@ export function normalizeSettings(value = {}) {
 
   normalized.categories = group({
     background: legacyCategory.color, border: legacyCategory.border, opacity: legacyCategory.opacity,
-    borderOpacity: legacyCategory.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyCategory.blur,
+    borderOpacity: legacyCategory.mode ? (legacyCategory.mode === "transparent" ? 42 : 72) : undefined, borderTransparent: false, blur: legacyCategory.blur,
     radius: legacyCategory.radius, ...source.categories
   }, defaults.categories, {
     fontSize: [9, 22], height: [28, 68], gap: [0, 24], paddingX: [2, 32], paddingY: [0, 20],
@@ -98,7 +99,7 @@ export function normalizeSettings(value = {}) {
   normalized.search = {
     ...group({
       width: source.search?.width, background: legacySearch.color, border: legacySearch.border,
-      opacity: legacySearch.opacity, borderOpacity: legacySearch.mode === "transparent" ? 42 : 72, borderTransparent: false,
+      opacity: legacySearch.opacity, borderOpacity: legacySearch.mode ? (legacySearch.mode === "transparent" ? 42 : 72) : undefined, borderTransparent: false,
       blur: legacySearch.blur, radius: legacySearch.radius, ...source.search
     }, defaults.search, {
       width: [300, 1200], height: [38, 88], fontSize: [10, 24], iconSize: [12, 36],
@@ -112,7 +113,7 @@ export function normalizeSettings(value = {}) {
     height: source.bookmarks?.height ?? source.grid?.tileHeight,
     iconSize: source.bookmarks?.iconSize ?? source.grid?.iconSize,
     background: legacyBookmarks.color, border: legacyBookmarks.border, opacity: legacyBookmarks.opacity,
-    borderOpacity: legacyBookmarks.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyBookmarks.blur,
+    borderOpacity: legacyBookmarks.mode ? (legacyBookmarks.mode === "transparent" ? 42 : 72) : undefined, borderTransparent: false, blur: legacyBookmarks.blur,
     radius: legacyBookmarks.radius, ...source.bookmarks
   }, defaults.bookmarks, {
     width: [56, 320], height: [56, 320], iconSize: [24, 128], fontSize: [9, 20], itemGap: [0, 28],
@@ -126,13 +127,16 @@ export function normalizeSettings(value = {}) {
     align: ALIGNMENTS.has(source.grid?.align) ? source.grid.align : "center"
   };
   normalized.colors = {
-    text: color(source.colors?.text, defaults.colors.text),
-    muted: color(source.colors?.muted, defaults.colors.muted),
-    accent: color(source.colors?.accent, defaults.colors.accent),
+    text: color(source.colors?.text ?? source.categories?.text ?? source.search?.text ?? source.bookmarks?.text ?? source.colors?.panels?.text, defaults.colors.text),
+    muted: color(source.colors?.muted ?? source.search?.placeholder, defaults.colors.muted),
+    accent: color(source.colors?.accent ?? source.categories?.selectedBackground ?? source.bookmarks?.accent ?? source.colors?.panels?.accent, defaults.colors.accent),
+    surface: color(source.colors?.surface ?? source.categories?.background ?? source.search?.background ?? source.bookmarks?.background ?? source.colors?.panels?.background, defaults.colors.surface),
+    border: color(source.colors?.border ?? source.categories?.border ?? source.search?.border ?? source.bookmarks?.border ?? source.colors?.panels?.border, defaults.colors.border),
+    selectedText: color(source.colors?.selectedText ?? source.categories?.selectedText, defaults.colors.selectedText),
     panels: {
       ...group({
         background: legacyPanels.color, border: legacyPanels.border, opacity: legacyPanels.opacity,
-        borderOpacity: legacyPanels.mode === "transparent" ? 42 : 72, borderTransparent: false, blur: legacyPanels.blur,
+        borderOpacity: legacyPanels.mode ? (legacyPanels.mode === "transparent" ? 42 : 72) : undefined, borderTransparent: false, blur: legacyPanels.blur,
         ...source.colors?.panels
       }, defaults.colors.panels, { opacity: [0, 100], borderOpacity: [0, 100], blur: [0, 32] }),
       control: color(source.colors?.panels?.control, defaults.colors.panels.control)
@@ -166,7 +170,7 @@ function encodeBase64(bytes) {
   return btoa(binary);
 }
 
-export async function createSettingsBackup(settings, wallpaper = null) {
+export async function createSettingsBackup(settings, wallpaper = null, language = "en") {
   let wallpaperData = null;
   if (wallpaper instanceof Blob) {
     if (!wallpaper.type.startsWith("image/")) throw new TypeError("O papel de parede não é uma imagem válida.");
@@ -176,6 +180,7 @@ export async function createSettingsBackup(settings, wallpaper = null) {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     settings: normalizeSettings(settings),
+    language: language === "pt-BR" ? "pt-BR" : "en",
     wallpaper: wallpaperData
   };
 }
@@ -186,6 +191,9 @@ export function parseSettingsBackup(contents) {
   catch { throw new Error("O arquivo não contém um JSON válido."); }
   if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION || !backup.settings || typeof backup.settings !== "object") {
     throw new Error("Este arquivo não é um backup de configurações compatível do Órbita.");
+  }
+  if (backup.language !== undefined && backup.language !== "en" && backup.language !== "pt-BR") {
+    throw new Error("Idioma inválido no arquivo de configurações.");
   }
 
   let wallpaper = null;
@@ -204,8 +212,8 @@ export function parseSettingsBackup(contents) {
   }
 
   const settings = normalizeSettings(backup.settings);
-  settings.wallpaper.enabled = wallpaper !== null;
-  return { settings, wallpaper };
+  if (wallpaper === null) settings.wallpaper.enabled = false;
+  return { settings, wallpaper, language: backup.language ?? null };
 }
 
 function rgba(hex, opacity) {
@@ -216,6 +224,7 @@ function rgba(hex, opacity) {
 export function applySettings(settings, wallpaperUrl = null) {
   const root = document.documentElement;
   const { wallpaper, layout, categories, search, bookmarks, grid, colors } = settings;
+  const accent = colors.accent;
   const viewportWidth = window.innerWidth || 1280;
   const shellPadding = viewportWidth <= 600 ? 32 : Math.min(64, Math.max(18, viewportWidth * 0.04)) * 2;
   const available = Math.max(240, viewportWidth - shellPadding);
@@ -239,33 +248,33 @@ export function applySettings(settings, wallpaperUrl = null) {
   root.style.setProperty("--wallpaper-image", wallpaperUrl ? `url("${wallpaperUrl}")` : "none");
   root.style.setProperty("--orbita-text", colors.text);
   root.style.setProperty("--orbita-muted", colors.muted);
-  root.style.setProperty("--orbita-accent", colors.accent);
+  root.style.setProperty("--orbita-accent", accent);
 
   const vars = {
     "--categories-y": `${layout.categoriesY}vh`, "--search-y": `${layout.searchY}vh`, "--grid-y": `${layout.gridY}vh`,
     "--category-font-size": `${categories.fontSize}px`, "--category-height": `${categories.height}px`,
     "--category-gap": `${categories.gap}px`, "--category-pad-x": `${categories.paddingX}px`,
     "--category-pad-y": `${categories.paddingY}px`, "--category-radius": `${categories.radius}px`,
-    "--category-text": categories.text, "--category-selected-text": categories.selectedText,
-    "--category-background": rgba(categories.background, componentOpacity("categories", categories.opacity)),
-    "--category-selected-background": rgba(categories.selectedBackground, componentOpacity("categories", categories.opacity)),
-    "--category-border": rgba(categories.border, categories.borderTransparent ? 0 : categories.borderOpacity), "--category-blur": `${categories.blur}px`,
+    "--category-text": colors.text, "--category-selected-text": colors.selectedText,
+    "--category-background": rgba(colors.surface, componentOpacity("categories", categories.opacity)),
+    "--category-selected-background": rgba(accent, componentOpacity("categories", categories.opacity)),
+    "--category-border": rgba(colors.border, categories.borderTransparent ? 0 : categories.borderOpacity), "--category-blur": `${categories.blur}px`,
     "--search-width": `${search.width}px`, "--search-height": `${search.height}px`, "--search-font-size": `${search.fontSize}px`,
     "--search-icon-size": `${search.iconSize}px`, "--search-padding": `${search.padding}px`, "--search-radius": `${search.radius}px`,
-    "--search-background": rgba(search.background, componentOpacity("search", search.opacity)), "--search-border": rgba(search.border, search.borderTransparent ? 0 : search.borderOpacity),
-    "--search-text": search.text, "--search-placeholder": search.placeholder, "--search-icon": search.icon, "--search-blur": `${search.blur}px`,
+    "--search-background": rgba(colors.surface, componentOpacity("search", search.opacity)), "--search-border": rgba(colors.border, search.borderTransparent ? 0 : search.borderOpacity),
+    "--search-text": colors.text, "--search-placeholder": colors.muted, "--search-icon": colors.text, "--search-blur": `${search.blur}px`,
     "--bookmark-width": `${tileWidth}px`, "--bookmark-height": `${bookmarks.height}px`, "--bookmark-icon-size": `${bookmarks.iconSize}px`,
     "--bookmark-font-size": `${bookmarks.fontSize}px`, "--bookmark-item-gap": `${bookmarks.itemGap}px`, "--bookmark-padding": `${bookmarks.padding}px`,
-    "--bookmark-radius": `${bookmarks.radius}px`, "--bookmark-text": bookmarks.text,
-    "--bookmark-background": rgba(bookmarks.background, componentOpacity("bookmarks", bookmarks.opacity)), "--bookmark-border": rgba(bookmarks.border, bookmarks.borderTransparent ? 0 : bookmarks.borderOpacity),
-    "--bookmark-accent": bookmarks.accent, "--bookmark-blur": `${bookmarks.blur}px`,
+    "--bookmark-radius": `${bookmarks.radius}px`, "--bookmark-text": colors.text,
+    "--bookmark-background": rgba(colors.surface, componentOpacity("bookmarks", bookmarks.opacity)), "--bookmark-border": rgba(colors.border, bookmarks.borderTransparent ? 0 : bookmarks.borderOpacity),
+    "--bookmark-accent": accent, "--bookmark-blur": `${bookmarks.blur}px`,
     "--grid-columns": String(columns), "--grid-max-width": `${Math.min(gridAvailable, naturalGridWidth)}px`,
     "--grid-gap-x": `${grid.gapX}px`, "--grid-gap-y": `${grid.gapY}px`, "--grid-align": grid.align,
-    "--panel-background": rgba(colors.panels.background, componentOpacity("panels", colors.panels.opacity)), "--panel-text": colors.panels.text,
-    "--panel-border": rgba(colors.panels.border, colors.panels.borderTransparent ? 0 : colors.panels.borderOpacity), "--panel-control": colors.panels.control,
-    "--panel-accent": colors.panels.accent, "--panel-blur": `${colors.panels.blur}px`,
+    "--panel-background": rgba(colors.surface, componentOpacity("panels", colors.panels.opacity)), "--panel-text": colors.text,
+    "--panel-border": rgba(colors.border, colors.panels.borderTransparent ? 0 : colors.panels.borderOpacity), "--panel-control": colors.surface,
+    "--panel-accent": accent, "--panel-blur": `${colors.panels.blur}px`,
     "--panel-radius": `${settings.components?.panels?.radius ?? 20}px`,
-    "--panel-background-effective": rgba(colors.panels.background, componentOpacity("panels", colors.panels.opacity))
+    "--panel-background-effective": rgba(colors.surface, componentOpacity("panels", colors.panels.opacity))
   };
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
   document.querySelector("#search-form").hidden = !search.visible;

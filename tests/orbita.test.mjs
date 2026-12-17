@@ -136,10 +136,11 @@ test("preferências da versão anterior migram dimensões, posição, cores e mo
   assert.equal(previous.colors.panels.background, "#778899");
 });
 
-test("preferências são persistidas e reaplicadas em variáveis independentes", async () => {
+test("a paleta manual é persistida e aplicada de forma consistente ao layout", async () => {
   const preferences = settingModule.normalizeSettings({
-    categories: { text: "#112233", opacity: 0 },
-    search: { text: "#445566", opacity: 100 },
+    colors: { text: "#112233", muted: "#445566", accent: "#667788", surface: "#223344", border: "#8899aa", selectedText: "#ffffff" },
+    categories: { opacity: 0 },
+    search: { opacity: 100 },
     layout: { categoriesY: 12, searchY: -8, gridY: 19 },
     grid: { columns: 5, align: "space-evenly" },
     wallpaper: { enabled: true, fit: "contain", x: 23, y: 74 }
@@ -156,14 +157,22 @@ test("preferências são persistidas e reaplicadas em variáveis independentes",
   globalThis.window = { innerWidth: 1280 };
   settingModule.applySettings(loaded, "blob:wallpaper-preview");
   assert.equal(vars.get("--category-text"), "#112233");
-  assert.equal(vars.get("--search-text"), "#445566");
-  assert.equal(vars.get("--category-background"), "rgba(16, 13, 24, 0)");
+  assert.equal(vars.get("--search-text"), "#112233");
+  assert.equal(vars.get("--search-placeholder"), "#445566");
+  assert.equal(vars.get("--category-selected-text"), "#ffffff");
+  assert.equal(vars.get("--category-background"), "rgba(34, 51, 68, 0)");
+  assert.equal(vars.get("--category-selected-background"), "rgba(102, 119, 136, 0)");
   assert.match(vars.get("--search-background"), /, 1\)$/);
+  assert.equal(vars.get("--bookmark-text"), "#112233");
+  assert.equal(vars.get("--bookmark-background"), "rgba(34, 51, 68, 0.26)");
+  assert.equal(vars.get("--bookmark-border"), "rgba(136, 153, 170, 0.24)");
+  assert.equal(vars.get("--bookmark-accent"), "#667788");
   assert.equal(vars.get("--categories-y"), "12vh");
   assert.equal(vars.get("--search-y"), "-8vh");
   assert.equal(vars.get("--grid-y"), "19vh");
   assert.equal(vars.get("--grid-align"), "space-evenly");
   assert.equal(vars.get("--wallpaper-image"), 'url("blob:wallpaper-preview")');
+  assert.equal(Object.hasOwn(loaded.colors, "autoFromWallpaper"), false);
 });
 
 test("exportação e importação preservam preferências e bytes originais do papel de parede", async () => {
@@ -173,13 +182,23 @@ test("exportação e importação preservam preferências e bytes originais do p
     wallpaper: { enabled: true, fit: "contain", x: 21, y: 67 }
   });
   const originalWallpaper = new Blob([new Uint8Array([0, 15, 127, 255])], { type: "image/png" });
-  const backup = await settingModule.createSettingsBackup(inputSettings, originalWallpaper);
+  const backup = await settingModule.createSettingsBackup(inputSettings, originalWallpaper, "pt-BR");
   const restored = settingModule.parseSettingsBackup(JSON.stringify(backup));
   assert.deepEqual(restored.settings, inputSettings);
+  assert.equal(restored.language, "pt-BR");
   assert.equal(restored.settings.categories.borderTransparent, true);
   assert.equal(restored.wallpaper.type, "image/png");
   assert.deepEqual(new Uint8Array(await restored.wallpaper.arrayBuffer()), new Uint8Array([0, 15, 127, 255]));
+  const disabledWallpaper = { ...inputSettings, wallpaper: { ...inputSettings.wallpaper, enabled: false } };
+  const disabledBackup = await settingModule.createSettingsBackup(disabledWallpaper, originalWallpaper);
+  const disabledRestore = settingModule.parseSettingsBackup(JSON.stringify(disabledBackup));
+  assert.equal(disabledRestore.settings.wallpaper.enabled, false);
+  assert.ok(disabledRestore.wallpaper instanceof Blob);
   assert.throws(() => settingModule.parseSettingsBackup("{}"), /backup de configurações compatível/);
+  assert.throws(() => settingModule.parseSettingsBackup(JSON.stringify({ ...backup, language: "xx" })), /Idioma inválido/);
+  const legacyBackup = { ...backup };
+  delete legacyBackup.language;
+  assert.equal(settingModule.parseSettingsBackup(JSON.stringify(legacyBackup)).language, null);
   assert.throws(() => settingModule.parseSettingsBackup(JSON.stringify({ ...backup, wallpaper: { type: "image/png", base64: "%%%" } })), /decodificar/);
 });
 
@@ -191,6 +210,12 @@ test("HTML mantém estrutura navegável, IDs únicos e remove marcações antiga
   assert.doesNotMatch(html, />\s*Todos\s*</i);
   assert.doesNotMatch(html, /YOUR DIGITAL SPACE|<kbd>\s*ENTER\s*<\/kbd>/i);
   assert.equal((html.match(/data-settings-section=/g) || []).length, 7);
+  assert.deepEqual([...html.matchAll(/data-settings-tab="([^"]+)"/g)].map(match => match[1]), ["wallpaper", "layout", "colors", "categories", "search", "bookmarks", "general"]);
+  assert.match(html, /class="settings-main"[\s\S]*class="settings-sidebar"[\s\S]*class="settings-content"[\s\S]*class="settings-footer"/);
+  for (const group of ["Aparência", "Componentes", "Preferências"]) assert.ok(html.includes(`aria-label="${group}"`), `Grupo de configurações ausente: ${group}`);
+  assert.match(html, /data-settings-tab="general"/);
+  assert.doesNotMatch(html, /settings-panels|data-settings-tab="panels"|data-setting="components\.panels\.(mode|radius)"/);
+  assert.doesNotMatch(html, /autoFromWallpaper|Adaptar destaque ao papel de parede/);
   for (const path of ["categories.borderTransparent", "search.borderTransparent", "bookmarks.borderTransparent", "colors.panels.borderTransparent"]) assert.ok(html.includes(`data-setting="${path}"`), `Controle ausente: ${path}`);
 });
 

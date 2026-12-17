@@ -28,6 +28,6 @@ body { min-height: 100vh; margin: 0; overflow-x: hidden; color: var(--orbita-tex
 button, input, select { font: inherit; }
 button { color: inherit; }
 a { color: inherit; text-decoration: none; }
-::selection { color: white; background: #73539b; }
+::selection { color: var(--category-selected-text); background: var(--category-selected-background); }
 :focus-visible { outline: 2px solid var(--orbita-accent); outline-offset: 3px; }
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }

@@ -11,6 +11,7 @@
 ## 2. Estrutura visual
 
 - Papel de parede local ocupa a área da página inteira, com cor alternativa, enquadramento, posição e escurecimento ajustáveis.
+- A aba de cores define uma paleta manual compartilhada para texto, superfícies, bordas e destaques em todo o layout.
 - Um botão discreto de configurações fica no canto superior direito.
 - Categorias ficam centralizadas perto do topo; pesquisa centralizada logo abaixo; cartões formam uma grade centralizada e compacta.
 - O visual pode usar transparência e desfoque moderados sem sacrificar contraste e foco visível.
@@ -63,10 +64,10 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 - Pesquisa: largura, altura, fonte, ícone, padding, raio, fundo, borda, texto, placeholder, opacidade e desfoque.
 - Favoritos: largura, altura, favicon, texto, espaçamento, padding, raio, cores, opacidade e desfoque.
 - Categorias, pesquisa, cartões e painéis aceitam superfícies sólida, semitransparente, transparente ou personalizada.
-- Cores são independentes entre componentes. A aparência do painel inclui fundo, texto, borda, controles, destaque, opacidade e blur.
+- O painel de configurações usa uma superfície dark neutra fixa; seu tema não pode ser alterado pelos controles da página.
 - Cada seção pode voltar aos padrões. A restauração geral exige confirmação e mantém o Blob do wallpaper; explica que suas preferências visuais voltam aos padrões.
 - A opacidade de borda é independente para categorias, pesquisa, cartões e painel; cada componente também oferece uma opção direta para ocultar sua borda.
-- O painel permite exportar/importar um arquivo JSON local versionado com as preferências e os bytes originais do papel de parede. A importação valida formato e imagem, pede confirmação e substitui configurações e wallpaper locais; nenhum dado é enviado pela rede.
+- A seção Geral mantém o idioma e a exportação/importação de um arquivo JSON local versionado com preferências e os bytes originais do papel de parede. A importação valida formato e imagem, pede confirmação e substitui configurações e wallpaper locais; nenhum dado é enviado pela rede.
 
 ## 6. Persistência e privacidade
 
@@ -104,14 +105,15 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 - Categories, search, and the bookmark grid remain horizontally centered. A customizable wallpaper fills the page.
 - Real folders inside Chromium's technical bookmark containers become categories, while the containers themselves stay hidden. There is no general “All” category. Root-level bookmarks remain accessible through the contextual “Unfiled bookmarks” category.
 - Folders can be nested to any depth and remain navigable through a contextual breadcrumb; each folder shows its direct bookmarks and shortcuts to its child folders. The last valid category is restored when a new tab opens. Bookmark access is read-only.
-- The UI defaults to English. Brazilian Portuguese can be selected under **Settings → Panel → Language**; the preference is stored locally. User-created bookmark and folder names are never translated.
+- The UI defaults to English. Brazilian Portuguese can be selected under **Settings → General → Language**; the preference is stored locally. User-created bookmark and folder names are never translated.
 - Google is the default search provider, with Bing and DuckDuckGo also available. Queries go to the selected provider only when submitted.
 
 ## Customization and persistence
 
 - Local wallpapers are stored and displayed directly from the original Blob in IndexedDB, without conversion or a duplicate cache. Each new tab makes one local database read and lets the browser decode the image; a migration removes obsolete cached previews.
+- The colors tab defines a manually selected shared palette for text, surfaces, borders, and accents throughout the layout.
 - Preferences, language, and the last selected category are stored in `chrome.storage.local`.
-- Component dimensions, colors, positions, opacity, and blur are configurable. Settings export/import files are processed locally.
+- Component dimensions, colors, positions, opacity, and blur are configurable. The settings dialog keeps a fixed neutral dark theme. Settings export/import files include the language preference and original wallpaper, and are processed locally.
 - The number of bookmark items per row is configurable up to 12 and adapts to the available screen width.
 - The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
 - Wallpaper restoration reads the original Blob once and does not create a bitmap, canvas, or persistent copy on each tab. Automatic translation watches only dynamic status messages, and bookmark indexing avoids temporary copies of child arrays.

@@ -37,17 +37,29 @@
       <div><p class="eyebrow">PREFERÊNCIAS</p><h1 id="settings-title">Personalizar espaço</h1></div>
       <button class="icon-button" id="close-settings" type="button" aria-label="Fechar configurações" title="Fechar">×</button>
     </header>
-    <nav class="settings-tabs" aria-label="Seções de configurações" role="tablist">
-      <button type="button" role="tab" aria-selected="true" aria-controls="settings-wallpaper" data-settings-tab="wallpaper">Papel de parede</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="settings-layout" data-settings-tab="layout">Layout</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="settings-categories" data-settings-tab="categories">Categorias</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="settings-search" data-settings-tab="search">Pesquisa</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="settings-bookmarks" data-settings-tab="bookmarks">Favoritos</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="settings-colors" data-settings-tab="colors">Cores e vidro</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="settings-panels" data-settings-tab="panels">Painel</button>
-    </nav>
-    <div class="settings-content">
-      <section id="settings-wallpaper" class="settings-section" role="tabpanel" data-settings-section="wallpaper" aria-label="Papel de parede">
+    <div class="settings-main">
+      <nav class="settings-sidebar" aria-label="Seções de configurações">
+        <div class="settings-tabs" data-orientation="vertical">
+          <div class="settings-tab-group" role="group" aria-label="Aparência">
+            <p class="settings-nav-label">APARÊNCIA</p>
+            <button type="button" aria-current="page" aria-controls="settings-wallpaper" data-settings-tab="wallpaper">Papel de parede</button>
+            <button type="button" aria-controls="settings-layout" data-settings-tab="layout">Layout</button>
+            <button type="button" aria-controls="settings-colors" data-settings-tab="colors">Cores e vidro</button>
+          </div>
+          <div class="settings-tab-group" role="group" aria-label="Componentes">
+            <p class="settings-nav-label">COMPONENTES</p>
+            <button type="button" aria-controls="settings-categories" data-settings-tab="categories">Categorias</button>
+            <button type="button" aria-controls="settings-search" data-settings-tab="search">Pesquisa</button>
+            <button type="button" aria-controls="settings-bookmarks" data-settings-tab="bookmarks">Favoritos</button>
+          </div>
+          <div class="settings-tab-group" role="group" aria-label="Preferências">
+            <p class="settings-nav-label">PREFERÊNCIAS</p>
+            <button type="button" aria-controls="settings-general" data-settings-tab="general">Geral</button>
+          </div>
+        </div>
+      </nav>
+      <div class="settings-content">
+      <section id="settings-wallpaper" class="settings-section" role="region" data-settings-section="wallpaper" aria-label="Papel de parede">
         <div class="section-heading"><h2>Papel de parede</h2><p>Imagens são armazenadas localmente, sem conversão.</p></div>
         <label class="file-picker" for="wallpaper-file"><span aria-hidden="true">＋</span><span><strong>Selecionar imagem</strong><small>Escolha um arquivo deste dispositivo</small></span></label>
         <input id="wallpaper-file" class="visually-hidden" type="file" accept="image/*">
@@ -55,7 +67,6 @@
         <p class="control-status" id="wallpaper-status" aria-live="polite">Nenhuma imagem selecionada.</p>
         <div class="control-grid">
           <label class="control">Enquadramento<select data-setting="wallpaper.fit"><option value="cover">Preencher (cover)</option><option value="contain">Conter (contain)</option></select></label>
-          <label class="control">Cor de fundo alternativa<input data-setting="wallpaper.background" type="color"></label>
           <label class="control">Posição horizontal <output data-output="wallpaper.x"></output><input data-setting="wallpaper.x" type="range" min="0" max="100"></label>
           <label class="control">Posição vertical <output data-output="wallpaper.y"></output><input data-setting="wallpaper.y" type="range" min="0" max="100"></label>
           <label class="control">Escurecimento <output data-output="wallpaper.dim"></output><input data-setting="wallpaper.dim" type="range" min="0" max="75"></label>
@@ -63,7 +74,7 @@
         <button class="reset-section" type="button" data-reset-section="wallpaper">Restaurar esta seção</button>
       </section>
 
-      <section id="settings-layout" class="settings-section" role="tabpanel" data-settings-section="layout" aria-label="Layout e posicionamento" hidden>
+      <section id="settings-layout" class="settings-section" role="region" data-settings-section="layout" aria-label="Layout e posicionamento" hidden>
         <div class="section-heading"><h2>Layout e posicionamento</h2><p>Desloque cada grupo de forma independente. Os valores são relativos à altura da tela.</p></div>
         <div class="control-grid">
           <label class="control">Posição vertical das categorias <output data-output="layout.categoriesY"></output><input data-setting="layout.categoriesY" type="range" min="-30" max="50"></label>
@@ -78,7 +89,29 @@
         <button class="reset-section" type="button" data-reset-section="layout">Restaurar esta seção</button>
       </section>
 
-      <section id="settings-categories" class="settings-section" role="tabpanel" data-settings-section="categories" aria-label="Categorias" hidden>
+      <section id="settings-colors" class="settings-section" role="region" data-settings-section="colors" aria-label="Cores e transparência" hidden>
+        <div class="section-heading"><h2>Paleta do layout</h2><p>Defina cada papel de cor uma vez; todas as áreas correspondentes usam a mesma cor.</p></div>
+        <div class="control-grid">
+          <label class="control">Texto principal<input data-setting="colors.text" type="color"></label>
+          <label class="control">Texto secundário e placeholder<input data-setting="colors.muted" type="color"></label>
+          <label class="control">Destaque e seleção<input data-setting="colors.accent" type="color"></label>
+          <label class="control">Texto sobre destaque<input data-setting="colors.selectedText" type="color"></label>
+          <label class="control">Superfícies e fundos dos componentes<input data-setting="colors.surface" type="color"></label>
+          <label class="control">Bordas<input data-setting="colors.border" type="color"></label>
+          <label class="control">Fundo alternativo do wallpaper<input data-setting="wallpaper.background" type="color"></label>
+        </div>
+        <div class="section-heading subheading"><h2>Painel e transparência</h2><p>A cor acompanha a paleta do layout; estes controles ajustam a transparência.</p></div>
+        <div class="control-grid">
+          <label class="control">Opacidade do painel <output data-output="colors.panels.opacity"></output><input data-setting="colors.panels.opacity" type="range" min="0" max="100"></label>
+          <label class="control">Opacidade da borda <output data-output="colors.panels.borderOpacity"></output><input data-setting="colors.panels.borderOpacity" type="range" min="0" max="100"></label>
+          <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda do painel.</small></span><input data-setting="colors.panels.borderTransparent" type="checkbox"></label>
+          <label class="control">Desfoque <output data-output="colors.panels.blur"></output><input data-setting="colors.panels.blur" type="range" min="0" max="32"></label>
+        </div>
+        <p class="control-status">Categorias, pesquisa e favoritos compartilham esta paleta; opacidade, bordas e desfoque são ajustados nas respectivas seções.</p>
+        <button class="reset-section" type="button" data-reset-section="colors">Restaurar cores padrão</button>
+      </section>
+
+      <section id="settings-categories" class="settings-section" role="region" data-settings-section="categories" aria-label="Categorias" hidden>
         <div class="section-heading"><h2>Categorias</h2><p>Ajuste a navegação e o estado selecionado.</p></div>
         <div class="control-grid">
           <label class="control">Fonte <output data-output="categories.fontSize"></output><input data-setting="categories.fontSize" type="range" min="9" max="22"></label>
@@ -87,11 +120,6 @@
           <label class="control">Padding horizontal <output data-output="categories.paddingX"></output><input data-setting="categories.paddingX" type="range" min="2" max="32"></label>
           <label class="control">Padding vertical <output data-output="categories.paddingY"></output><input data-setting="categories.paddingY" type="range" min="0" max="20"></label>
           <label class="control">Arredondamento <output data-output="categories.radius"></output><input data-setting="categories.radius" type="range" min="0" max="40"></label>
-          <label class="control">Texto<input data-setting="categories.text" type="color"></label>
-          <label class="control">Texto selecionado<input data-setting="categories.selectedText" type="color"></label>
-          <label class="control">Fundo<input data-setting="categories.background" type="color"></label>
-          <label class="control">Fundo selecionado<input data-setting="categories.selectedBackground" type="color"></label>
-          <label class="control">Bordas<input data-setting="categories.border" type="color"></label>
           <label class="control">Opacidade do fundo <output data-output="categories.opacity"></output><input data-setting="categories.opacity" type="range" min="0" max="100"></label>
           <label class="control">Opacidade da borda <output data-output="categories.borderOpacity"></output><input data-setting="categories.borderOpacity" type="range" min="0" max="100"></label>
           <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda das categorias.</small></span><input data-setting="categories.borderTransparent" type="checkbox"></label>
@@ -101,7 +129,7 @@
         <button class="reset-section" type="button" data-reset-section="categories">Restaurar esta seção</button>
       </section>
 
-      <section id="settings-search" class="settings-section" role="tabpanel" data-settings-section="search" aria-label="Pesquisa" hidden>
+      <section id="settings-search" class="settings-section" role="region" data-settings-section="search" aria-label="Pesquisa" hidden>
         <div class="section-heading"><h2>Pesquisa</h2><p>A busca abre o mecanismo escolhido ao enviar com Enter.</p></div>
         <div class="control-grid">
           <label class="control">Mecanismo<select data-setting="search.engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select></label>
@@ -111,11 +139,6 @@
           <label class="control">Ícone <output data-output="search.iconSize"></output><input data-setting="search.iconSize" type="range" min="12" max="36"></label>
           <label class="control">Espaçamento interno <output data-output="search.padding"></output><input data-setting="search.padding" type="range" min="6" max="36"></label>
           <label class="control">Arredondamento <output data-output="search.radius"></output><input data-setting="search.radius" type="range" min="0" max="40"></label>
-          <label class="control">Fundo<input data-setting="search.background" type="color"></label>
-          <label class="control">Borda<input data-setting="search.border" type="color"></label>
-          <label class="control">Texto<input data-setting="search.text" type="color"></label>
-          <label class="control">Placeholder<input data-setting="search.placeholder" type="color"></label>
-          <label class="control">Ícone<input data-setting="search.icon" type="color"></label>
           <label class="control">Opacidade <output data-output="search.opacity"></output><input data-setting="search.opacity" type="range" min="0" max="100"></label>
           <label class="control">Opacidade da borda <output data-output="search.borderOpacity"></output><input data-setting="search.borderOpacity" type="range" min="0" max="100"></label>
           <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda da pesquisa.</small></span><input data-setting="search.borderTransparent" type="checkbox"></label>
@@ -126,7 +149,7 @@
         <button class="reset-section" type="button" data-reset-section="search">Restaurar esta seção</button>
       </section>
 
-      <section id="settings-bookmarks" class="settings-section" role="tabpanel" data-settings-section="bookmarks" aria-label="Favoritos" hidden>
+      <section id="settings-bookmarks" class="settings-section" role="region" data-settings-section="bookmarks" aria-label="Favoritos" hidden>
         <div class="section-heading"><h2>Cartões de favoritos</h2><p>Ícones preservam a proporção e usam o favicon local do navegador.</p></div>
         <div class="control-grid">
           <label class="control">Largura do cartão <output data-output="bookmarks.width"></output><input data-setting="bookmarks.width" type="range" min="56" max="320"></label>
@@ -136,10 +159,6 @@
           <label class="control">Espaço entre ícone e nome <output data-output="bookmarks.itemGap"></output><input data-setting="bookmarks.itemGap" type="range" min="0" max="28"></label>
           <label class="control">Padding <output data-output="bookmarks.padding"></output><input data-setting="bookmarks.padding" type="range" min="0" max="28"></label>
           <label class="control">Arredondamento <output data-output="bookmarks.radius"></output><input data-setting="bookmarks.radius" type="range" min="0" max="40"></label>
-          <label class="control">Texto<input data-setting="bookmarks.text" type="color"></label>
-          <label class="control">Fundo<input data-setting="bookmarks.background" type="color"></label>
-          <label class="control">Borda<input data-setting="bookmarks.border" type="color"></label>
-          <label class="control">Destaque<input data-setting="bookmarks.accent" type="color"></label>
           <label class="control">Opacidade <output data-output="bookmarks.opacity"></output><input data-setting="bookmarks.opacity" type="range" min="0" max="100"></label>
           <label class="control">Opacidade da borda <output data-output="bookmarks.borderOpacity"></output><input data-setting="bookmarks.borderOpacity" type="range" min="0" max="100"></label>
           <label class="toggle-control"><span><strong>Bordas transparentes</strong><small>Oculta as bordas dos cartões.</small></span><input data-setting="bookmarks.borderTransparent" type="checkbox"></label>
@@ -149,37 +168,9 @@
         <button class="reset-section" type="button" data-reset-section="bookmarks">Restaurar esta seção</button>
       </section>
 
-      <section id="settings-colors" class="settings-section" role="tabpanel" data-settings-section="colors" aria-label="Cores e transparência" hidden>
-        <div class="section-heading"><h2>Cores gerais</h2><p>As cores de cada componente são independentes.</p></div>
-        <div class="control-grid">
-          <label class="control">Texto principal<input data-setting="colors.text" type="color"></label>
-          <label class="control">Texto secundário<input data-setting="colors.muted" type="color"></label>
-          <label class="control">Destaques<input data-setting="colors.accent" type="color"></label>
-        </div>
-        <div class="section-heading subheading"><h2>Cores e vidro do painel</h2><p>Opacidade de fundo e de borda possuem controles separados.</p></div>
-        <div class="control-grid">
-          <label class="control">Fundo<input data-setting="colors.panels.background" type="color"></label>
-          <label class="control">Texto<input data-setting="colors.panels.text" type="color"></label>
-          <label class="control">Bordas<input data-setting="colors.panels.border" type="color"></label>
-          <label class="control">Controles<input data-setting="colors.panels.control" type="color"></label>
-          <label class="control">Destaques<input data-setting="colors.panels.accent" type="color"></label>
-          <label class="control">Opacidade do painel <output data-output="colors.panels.opacity"></output><input data-setting="colors.panels.opacity" type="range" min="0" max="100"></label>
-          <label class="control">Opacidade da borda <output data-output="colors.panels.borderOpacity"></output><input data-setting="colors.panels.borderOpacity" type="range" min="0" max="100"></label>
-          <label class="toggle-control"><span><strong>Borda transparente</strong><small>Oculta a borda do painel.</small></span><input data-setting="colors.panels.borderTransparent" type="checkbox"></label>
-          <label class="control">Desfoque <output data-output="colors.panels.blur"></output><input data-setting="colors.panels.blur" type="range" min="0" max="32"></label>
-        </div>
-        <p class="control-status">Categorias, pesquisa e favoritos mantêm cores, opacidade e desfoque independentes nas respectivas seções.</p>
-        <button class="reset-section" type="button" data-reset-section="colors">Restaurar cores padrão</button>
-      </section>
-
-      <section id="settings-panels" class="settings-section" role="tabpanel" data-settings-section="panels" aria-label="Aparência do painel" hidden>
-        <div class="section-heading"><h2>Aparência do painel</h2><p>Camada lavanda e translúcida sobre o papel de parede.</p></div>
+      <section id="settings-general" class="settings-section" role="region" data-settings-section="general" aria-label="Geral" hidden>
+        <div class="section-heading"><h2>Preferências gerais</h2><p>Idioma da interface e cópia local das configurações.</p></div>
         <label class="control language-control" for="language-select">Idioma<select id="language-select"><option value="en">English</option><option value="pt-BR">Português (Brasil)</option></select></label>
-        <div class="control-grid">
-          <label class="control">Estilo do fundo<select data-setting="components.panels.mode"><option value="solid">Sólido</option><option value="translucent">Semitransparente</option><option value="transparent">Transparente</option><option value="custom">Personalizado</option></select></label>
-          <label class="control">Arredondamento <output data-output="components.panels.radius"></output><input data-setting="components.panels.radius" type="range" min="0" max="40"></label>
-        </div>
-        <button class="reset-section" type="button" data-reset-section="panels">Restaurar esta seção</button>
         <div class="section-heading subheading"><h2>Arquivo de configurações</h2><p>Exporta e restaura preferências e o papel de parede original em um arquivo JSON local.</p></div>
         <div class="wallpaper-actions">
           <button class="button" id="export-settings" type="button">Exportar configurações</button>
@@ -188,6 +179,7 @@
         </div>
         <p class="control-status" id="settings-transfer-status" aria-live="polite"></p>
       </section>
+      </div>
     </div>
     <footer class="settings-footer"><span id="settings-save-status" aria-live="polite">Alterações salvas neste dispositivo.</span><button class="reset-all" id="reset-all-settings" type="button">Restaurar todas as configurações</button></footer>
   </dialog>
