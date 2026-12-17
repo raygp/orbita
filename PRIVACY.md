@@ -1,6 +1,6 @@
 # Órbita Privacy Policy
 
-**Última atualização:** 4 de dezembro de 2026
+**Última atualização:** 16 de dezembro de 2026
 
 Órbita replaces the browser's new tab page and uses the data below only to display and customize that page.
 
@@ -33,7 +33,7 @@ The extension uses accessed data only for its stated functionality and follows t
 
 ## Política de privacidade (Português — Brasil)
 
-**Última atualização:** 4 de dezembro de 2026
+**Última atualização:** 16 de dezembro de 2026
 
 O Órbita substitui a página de nova aba e usa os dados abaixo exclusivamente para exibir e personalizar essa página.
 

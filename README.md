@@ -24,11 +24,11 @@
   <a href="#português-brasil">Português</a>
 </p>
 
-> ⚠️ **Known limitation:** nested bookmark folders do not work reliably in the current version. See [details](#known-limitations) before relying on nested navigation.
+Órbita reads bookmark folders recursively and keeps navigation local to the browser.
 
 ## Project status
 
-Órbita is an actively maintained, early-stage project. The current version is `0.1.0`. Bookmark navigation for nested folders is known to be unreliable; see [Known limitations](#known-limitations) before relying on it.
+Órbita is an actively maintained, early-stage project. The current version is `0.1.0`.
 
 ## Features
 
@@ -37,15 +37,12 @@
 - Uses browser-provided favicons and supports HTTP, HTTPS, FTP, and file links.
 - Includes Google, Bing, and DuckDuckGo as configurable search providers.
 - Stores and displays the original wallpaper locally without re-encoding it; offers layout, color, opacity, and blur controls.
-- Supports English by default and Brazilian Portuguese in **Settings → Panel → Language**.
-- Exports and imports settings and wallpaper through local files.
+- Supports English by default and Brazilian Portuguese in **Settings → General → Language**.
+- Organizes settings into Appearance (wallpaper, layout, colors), Components (categories, search, bookmarks), and General, with a fixed neutral dark settings panel.
+- Exports and imports preferences, language, and the original wallpaper through validated local files.
 - Uses native JavaScript, HTML, CSS, and Manifest V3, with no telemetry or required remote services.
 
-<a id="known-limitations"></a>
-
-### Known limitations
-
-**Nested bookmark folders do not work reliably in the current version.** A nested folder or its contents may not appear at the expected level while navigating. This limitation concerns display and navigation only; Órbita does not modify bookmarks. Top-level folders and their direct bookmarks remain the intended primary workflow while this issue is being addressed.
+Nested folders are navigable through contextual folder navigation. Órbita does not modify bookmarks.
 
 ## Install
 
@@ -130,7 +127,7 @@ No license has been selected. Until a license is added, do not assume that the s
 
 ## Situação do projeto
 
-O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão atual é `0.1.0`. A navegação por subpastas dos favoritos não é confiável; consulte [Limitações conhecidas](#limitacoes-conhecidas) antes de depender dela.
+O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão atual é `0.1.0`.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Vers%C3%A3o-0.1.0-9b87f5?style=for-the-badge" alt="Versão 0.1.0">
@@ -139,8 +136,6 @@ O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão 
   <img src="https://img.shields.io/badge/Privacidade-Local--first-342b43?style=for-the-badge" alt="Privacidade local">
 </p>
 
-> ⚠️ **Limitação conhecida:** subpastas dos favoritos não funcionam corretamente de forma confiável na versão atual. Veja [detalhes](#limitacoes-conhecidas) antes de depender da navegação aninhada.
-
 ## Recursos
 
 - Substitui a nova aba do navegador por um painel local personalizável.
@@ -148,15 +143,10 @@ O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão 
 - Usa favicons fornecidos pelo navegador e aceita links HTTP, HTTPS, FTP e arquivo.
 - Oferece Google, Bing e DuckDuckGo como mecanismos de pesquisa configuráveis.
 - Armazena e exibe o papel de parede original localmente, sem recodificá-lo; permite ajustar layout, cores, opacidade e desfoque.
-- Usa inglês por padrão e oferece português do Brasil em **Configurações → Painel → Idioma**.
-- Exporta e importa configurações e papel de parede por arquivos locais.
+- Usa inglês por padrão e oferece português do Brasil em **Configurações → Geral → Idioma**.
+- Organiza as configurações em Aparência (papel de parede, layout e cores), Componentes (categorias, pesquisa e favoritos) e Geral, com painel dark neutro fixo.
+- Exporta e importa preferências, idioma e o wallpaper original por arquivos locais validados.
 - Usa JavaScript, HTML, CSS e Manifest V3 nativos, sem telemetria ou serviços remotos obrigatórios.
-
-<a id="limitacoes-conhecidas"></a>
-
-### Limitações conhecidas
-
-**Subpastas dos favoritos não funcionam corretamente de forma confiável na versão atual.** Uma pasta aninhada ou seu conteúdo pode não aparecer no nível esperado durante a navegação. Essa limitação afeta apenas a exibição e a navegação; o Órbita não altera os favoritos. Pastas de nível superior e seus favoritos diretos são o fluxo principal previsto enquanto o problema é tratado.
 
 ## Instalação
 

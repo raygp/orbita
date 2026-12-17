@@ -46,12 +46,12 @@ A barra aceita texto e envia com Enter ao mecanismo configurado. Google é o pad
 
 ## 5. Personalização
 
-O painel de preferências apresenta navegação por seções: Papel de parede; Layout; Categorias; Pesquisa; Favoritos; Cores e vidro; Painel.
+O painel usa navegação agrupada com cabeçalho fixo, navegação lateral e área de conteúdo rolável. Em telas estreitas, a navegação se adapta para uma faixa horizontal. As seções, na ordem, são Papel de parede, Layout e Cores e vidro no grupo Aparência; Categorias, Pesquisa e Favoritos no grupo Componentes; e Geral no grupo Preferências. O tema do painel é sempre dark neutro e não pode ser alterado pela paleta da página.
 
 ### 5.1 Papel de parede
 
 - Selecionar arquivo local e visualizar antes de aplicar; substituir ou remover a imagem.
-- Ajustar `cover`/`contain`, posições X/Y, escurecimento e cor alternativa.
+- Ajustar `cover`/`contain`, posições X/Y e escurecimento. A cor de fundo alternativa fica na seção Cores e vidro.
 - Guardar o Blob original em IndexedDB, sem conversão com perda; guardar preferências em `chrome.storage.local`.
 - Exibir o Blob original diretamente, sem conversão ou cópia adicional. Cada nova aba faz uma leitura local do IndexedDB e deixa o navegador decodificar a imagem; uma migração remove prévias antigas em cache.
 - Falhas de decodificação, quota, leitura e escrita devem ser comunicadas sem perder a imagem previamente aplicada.
@@ -60,14 +60,14 @@ O painel de preferências apresenta navegação por seções: Papel de parede; L
 
 - Posições verticais independentes para categorias, pesquisa e grade são deslocamentos relativos à altura da janela.
 - Configurar o número de itens por linha (até 12, limitado pelo espaço disponível), largura máxima, distribuição horizontal, dimensão dos cartões, gaps X/Y e alinhamento central das linhas incompletas.
-- Categorias: fonte, altura, espaçamento, paddings, arredondamento, cores normal/selecionada, opacidade, borda e desfoque.
+- Categorias: fonte, altura, espaçamento, paddings, arredondamento, destaque e texto selecionado da paleta compartilhada, opacidade, borda e desfoque.
 - Pesquisa: largura, altura, fonte, ícone, padding, raio, fundo, borda, texto, placeholder, opacidade e desfoque.
 - Favoritos: largura, altura, favicon, texto, espaçamento, padding, raio, cores, opacidade e desfoque.
-- Categorias, pesquisa, cartões e painéis aceitam superfícies sólida, semitransparente, transparente ou personalizada.
-- O painel de configurações usa uma superfície dark neutra fixa; seu tema não pode ser alterado pelos controles da página.
+- Categorias, pesquisa e cartões compartilham as cores de superfície, texto, borda e destaque. Opacidade, transparência de borda e desfoque são ajustáveis por componente; os painéis da página compartilham a paleta e permitem ajustar opacidade, borda e desfoque.
+- O diálogo de configurações usa uma superfície dark neutra fixa, com estilo moderno semitransparente; suas cores e aparência não são personalizáveis.
 - Cada seção pode voltar aos padrões. A restauração geral exige confirmação e mantém o Blob do wallpaper; explica que suas preferências visuais voltam aos padrões.
 - A opacidade de borda é independente para categorias, pesquisa, cartões e painel; cada componente também oferece uma opção direta para ocultar sua borda.
-- A seção Geral mantém o idioma e a exportação/importação de um arquivo JSON local versionado com preferências e os bytes originais do papel de parede. A importação valida formato e imagem, pede confirmação e substitui configurações e wallpaper locais; nenhum dado é enviado pela rede.
+- A seção Geral mantém o idioma e a exportação/importação de um arquivo JSON local versionado com preferências, idioma e os bytes originais do papel de parede, quando existente. A restauração valida versão, valores e imagem antes da confirmação e substitui as preferências e o wallpaper locais; um backup sem wallpaper o remove. Nenhum dado é enviado pela rede.
 
 ## 6. Persistência e privacidade
 
@@ -113,7 +113,9 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 - Local wallpapers are stored and displayed directly from the original Blob in IndexedDB, without conversion or a duplicate cache. Each new tab makes one local database read and lets the browser decode the image; a migration removes obsolete cached previews.
 - The colors tab defines a manually selected shared palette for text, surfaces, borders, and accents throughout the layout.
 - Preferences, language, and the last selected category are stored in `chrome.storage.local`.
-- Component dimensions, colors, positions, opacity, and blur are configurable. The settings dialog keeps a fixed neutral dark theme. Settings export/import files include the language preference and original wallpaper, and are processed locally.
+- The settings dialog has a fixed neutral dark theme with a modern translucent surface; its appearance cannot be customized. Its fixed header and grouped navigation frame a scrollable content area, adapting to a horizontal navigation strip on narrow screens. Sections appear in this order: Wallpaper, Layout, Colors and glass under Appearance; Categories, Search, Bookmarks under Components; and General under Preferences.
+- A shared manual palette controls text, selected text, accent, surfaces, and borders across page components. Component dimensions, positions, opacity, border visibility, and blur remain configurable in their relevant sections. The wallpaper fallback color is controlled in Colors and glass.
+- Settings backups are versioned local JSON files containing preferences, language, and the original wallpaper image bytes when present. Import validates the version, values, and image before asking for confirmation; it replaces local preferences and wallpaper, and a backup without a wallpaper removes the current one. Files are processed locally.
 - The number of bookmark items per row is configurable up to 12 and adapts to the available screen width.
 - The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
 - Wallpaper restoration reads the original Blob once and does not create a bitmap, canvas, or persistent copy on each tab. Automatic translation watches only dynamic status messages, and bookmark indexing avoids temporary copies of child arrays.

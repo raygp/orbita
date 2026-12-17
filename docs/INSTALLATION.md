@@ -2,7 +2,7 @@
 
 ## Brave or Chromium: install from the public repository
 
-1. Open the [Órbita GitHub repository](https://github.com/rayforgelab/orbita).
+1. Open the [Órbita GitHub repository](https://github.com/raygp/orbita).
 2. Choose **Code → Download ZIP**, then extract the downloaded archive. Alternatively, use the green **Code** menu to copy the HTTPS clone URL.
 3. Open `brave://extensions` in Brave or `chrome://extensions` in Chromium.
 4. Enable **Developer mode**.
@@ -23,7 +23,7 @@ Keep the extracted folder in place while using the extension. To update, replace
 
 ## Brave ou Chromium: instalar pelo repositório público
 
-1. Acesse o [repositório Órbita no GitHub](https://github.com/rayforgelab/orbita).
+1. Acesse o [repositório Órbita no GitHub](https://github.com/raygp/orbita).
 2. Clique em **Code → Download ZIP** e extraia o arquivo baixado. Como alternativa, use o menu verde **Code** para copiar o endereço HTTPS de clonagem.
 3. No Brave, abra `brave://extensions`. No Chromium, abra `chrome://extensions`.
 4. Ative o **Modo do desenvolvedor**.
