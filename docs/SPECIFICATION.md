@@ -27,7 +27,7 @@
 - Não existe categoria geral “Todos” nem equivalente geral.
 - Favoritos diretamente nos contêineres técnicos são apresentados em “Favoritos sem pasta”, somente quando existem.
 - Subpastas podem ser aninhadas em qualquer profundidade e permanecem navegáveis por uma trilha contextual; cada pasta exibe seus favoritos diretos e atalhos para suas subpastas.
-- Ao abrir uma nova aba, restaurar a última categoria válida. Se ela não existir, escolher a primeira categoria real, ou a categoria de favoritos sem pasta quando for a única opção. Sem pastas ou favoritos, apresentar estado vazio.
+- Ao abrir cada nova aba, selecionar sempre a primeira categoria real disponível; se não houver pastas, selecionar “Favoritos sem pasta” quando houver favoritos sem categoria. A seleção feita durante a sessão não altera a próxima aba. Sem pastas ou favoritos, apresentar estado vazio.
 - Pastas vazias e títulos ausentes possuem rótulos/estados claros. Atualizações da árvore do navegador refletem-se na página.
 
 ### 3.2 Somente leitura
@@ -71,7 +71,7 @@ O painel usa navegação agrupada com cabeçalho fixo, navegação lateral e ár
 
 ## 6. Persistência e privacidade
 
-- `chrome.storage.local`: preferências e última categoria.
+- `chrome.storage.local`: preferências e idioma.
 - IndexedDB: Blob do wallpaper.
 - Nenhum dado de favorito, configuração ou imagem é transmitido a serviços externos. Arquivos de configurações são gerados e lidos localmente.
 - A permissão `bookmarks` é usada somente para leitura; `storage` persiste preferências.
@@ -104,7 +104,7 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 
 - Categories, search, and the bookmark grid remain horizontally centered. A customizable wallpaper fills the page.
 - Real folders inside Chromium's technical bookmark containers become categories, while the containers themselves stay hidden. There is no general “All” category. Root-level bookmarks remain accessible through the contextual “Unfiled bookmarks” category.
-- Folders can be nested to any depth and remain navigable through a contextual breadcrumb; each folder shows its direct bookmarks and shortcuts to its child folders. The last valid category is restored when a new tab opens. Bookmark access is read-only.
+- Folders can be nested to any depth and remain navigable through a contextual breadcrumb; each folder shows its direct bookmarks and shortcuts to its child folders. Every new tab starts at the first available category (or “Unfiled bookmarks” when no folders exist); in-session selection does not carry over. Bookmark access is read-only.
 - The UI defaults to English. Brazilian Portuguese can be selected under **Settings → General → Language**; the preference is stored locally. User-created bookmark and folder names are never translated.
 - Google is the default search provider, with Bing and DuckDuckGo also available. Queries go to the selected provider only when submitted.
 
@@ -112,7 +112,7 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 
 - Local wallpapers are stored and displayed directly from the original Blob in IndexedDB, without conversion or a duplicate cache. Each new tab makes one local database read and lets the browser decode the image; a migration removes obsolete cached previews.
 - The colors tab defines a manually selected shared palette for text, surfaces, borders, and accents throughout the layout.
-- Preferences, language, and the last selected category are stored in `chrome.storage.local`.
+- Preferences and language are stored in `chrome.storage.local`.
 - The settings dialog has a fixed neutral dark theme with a modern translucent surface; its appearance cannot be customized. Its fixed header and grouped navigation frame a scrollable content area, adapting to a horizontal navigation strip on narrow screens. Sections appear in this order: Wallpaper, Layout, Colors and glass under Appearance; Categories, Search, Bookmarks under Components; and General under Preferences.
 - A shared manual palette controls text, selected text, accent, surfaces, and borders across page components. Component dimensions, positions, opacity, border visibility, and blur remain configurable in their relevant sections. The wallpaper fallback color is controlled in Colors and glass.
 - Settings backups are versioned local JSON files containing preferences, language, and the original wallpaper image bytes when present. Import validates the version, values, and image before asking for confirmation; it replaces local preferences and wallpaper, and a backup without a wallpaper removes the current one. Files are processed locally.

@@ -23,7 +23,6 @@ const providers = {
   duckduckgo: "https://duckduckgo.com/"
 };
 document.addEventListener("copy", event => event.preventDefault());
-const LAST_CATEGORY_KEY = "orbita.lastCategory.v1";
 let tree = [];
 let folders = new Map();
 let parents = new Map();
@@ -31,7 +30,6 @@ let selectedId = null;
 let loading = false;
 let reloadPending = false;
 let ready = false;
-let categoryChanged = false;
 
 function safeBookmarkUrl(value) {
   try {
@@ -52,10 +50,6 @@ function t(text) { return translateText(text, currentLanguage()); }
 
 function selectCategory(id) {
   selectedId = id;
-  categoryChanged = true;
-  void chrome.storage.local.set({ [LAST_CATEGORY_KEY]: id }).catch(error => {
-    console.error("Órbita: não foi possível salvar a categoria atual.", error);
-  });
   render();
 }
 
@@ -191,30 +185,14 @@ async function loadBookmarks() {
     tree = Array.isArray(result) ? result : [];
     ({ folders, parents } = indexFolderTree(tree));
     if (!ready) {
-      const requestedCategory = chrome.storage.local.get(LAST_CATEGORY_KEY).catch(error => {
-        console.error("Órbita: não foi possível ler a última categoria; usando a primeira disponível.", error);
-        return {};
-      });
       selectedId = chooseAvailableCategory(null);
       ready = true;
       render();
       rendered = true;
-      const saved = await requestedCategory;
-      const requestedId = saved[LAST_CATEGORY_KEY] ?? null;
-      if (!categoryChanged) {
-        const preferredId = chooseAvailableCategory(requestedId);
-        if (preferredId !== selectedId) {
-          selectedId = preferredId;
-          render();
-          rendered = true;
-        }
-      }
-      if (selectedId !== requestedId) void saveSelectedCategory(selectedId, "inicial");
     } else {
       const valid = chooseAvailableCategory(selectedId);
       if (valid !== selectedId) {
         selectedId = valid;
-        void saveSelectedCategory(selectedId, "após a atualização");
       }
     }
     if (!rendered) render();
@@ -237,12 +215,6 @@ function chooseAvailableCategory(requestedId) {
   if (requestedId === LOOSE_BOOKMARKS_ID && loose.length) return requestedId;
   if (requestedId !== null && folders.has(requestedId)) return requestedId;
   return getRootFolders(tree)[0]?.id ?? (loose.length ? LOOSE_BOOKMARKS_ID : null);
-}
-
-function saveSelectedCategory(id, context) {
-  void chrome.storage.local.set({ [LAST_CATEGORY_KEY]: id }).catch(error => {
-    console.error(`Órbita: não foi possível salvar a categoria ${context}.`, error);
-  });
 }
 
 let appearance = null;
