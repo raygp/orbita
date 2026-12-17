@@ -68,6 +68,7 @@ O painel usa navegação agrupada com cabeçalho fixo, navegação lateral e ár
 - Cada seção pode voltar aos padrões. A restauração geral exige confirmação e mantém o Blob do wallpaper; explica que suas preferências visuais voltam aos padrões.
 - A opacidade de borda é independente para categorias, pesquisa, cartões e painel; cada componente também oferece uma opção direta para ocultar sua borda.
 - A seção Geral mantém o idioma e a exportação/importação de um arquivo JSON local versionado com preferências, idioma e os bytes originais do papel de parede, quando existente. A restauração valida versão, valores e imagem antes da confirmação e substitui as preferências e o wallpaper locais; um backup sem wallpaper o remove. Nenhum dado é enviado pela rede.
+- Em Cores e vidro, é possível gerar localmente um ZIP com `manifest.json` de tema Chromium, usando uma cor dominante amostrada do wallpaper aplicado ou da prévia. A instalação é manual pelo modo de desenvolvedor após extrair o ZIP; a extensão não altera o tema ativo do navegador e não exporta a imagem.
 
 ## 6. Persistência e privacidade
 
@@ -116,6 +117,7 @@ A extensão não altera a transparência da barra de abas ou endereço do navega
 - The settings dialog has a fixed neutral dark theme with a modern translucent surface; its appearance cannot be customized. Its fixed header and grouped navigation frame a scrollable content area, adapting to a horizontal navigation strip on narrow screens. Sections appear in this order: Wallpaper, Layout, Colors and glass under Appearance; Categories, Search, Bookmarks under Components; and General under Preferences.
 - A shared manual palette controls text, selected text, accent, surfaces, and borders across page components. Component dimensions, positions, opacity, border visibility, and blur remain configurable in their relevant sections. The wallpaper fallback color is controlled in Colors and glass.
 - Settings backups are versioned local JSON files containing preferences, language, and the original wallpaper image bytes when present. Import validates the version, values, and image before asking for confirmation; it replaces local preferences and wallpaper, and a backup without a wallpaper removes the current one. Files are processed locally.
+- Colors and glass can generate a local ZIP with a Chromium theme `manifest.json`, using a dominant color sampled from the applied wallpaper or its preview. Installation is manual through developer mode after extracting the ZIP; the extension does not change the active browser theme or include the image.
 - The number of bookmark items per row is configurable up to 12 and adapts to the available screen width.
 - The extension uses native browser APIs, with no frameworks, telemetry, or required remote services, and remains compatible with Manifest V3.
 - Wallpaper restoration reads the original Blob once and does not create a bitmap, canvas, or persistent copy on each tab. Automatic translation watches only dynamic status messages, and bookmark indexing avoids temporary copies of child arrays.

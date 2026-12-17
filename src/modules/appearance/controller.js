@@ -41,6 +41,60 @@ function syncFields() {
   }
 }
 function apply() { applySettings(settings, previewUrl || storedUrl); }
+function toRgb(hex) { return [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16)); }
+function dominantWallpaperColor(image) {
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 64;
+  const context = canvas.getContext("2d", { willReadFrequently: true }); context.drawImage(image, 0, 0, 64, 64);
+  const pixels = context.getImageData(0, 0, 64, 64).data; const buckets = new Map();
+  for (let i = 0; i < pixels.length; i += 16) {
+    if (pixels[i + 3] < 180) continue;
+    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max < 18 || (max > 248 && max - min < 8)) continue;
+    const key = [r, g, b].map(value => Math.floor(value / 24)).join(":");
+    const item = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0, score: 0 };
+    item.r += r; item.g += g; item.b += b; item.count++;
+    item.score += 1;
+    buckets.set(key, item);
+  }
+  const selected = [...buckets.values()].sort((a, b) => b.score - a.score)[0];
+  if (!selected) return toRgb(settings.colors.accent);
+  return [selected.r, selected.g, selected.b].map(value => Math.round(value / selected.count));
+}
+function makeBrowserTheme(palette) {
+  const [r, g, b] = palette;
+  const tone = (amount) => [r, g, b].map(value => Math.round(value * amount));
+  const accent = [r, g, b].map(value => Math.round(value * .82 + 255 * .18));
+  return { manifest_version: 3, name: "Órbita Wallpaper Theme", version: "1.0.0", description: "Browser colors adapted locally to your Órbita wallpaper.", theme: { colors: {
+    frame: tone(.58), frame_inactive: tone(.35), toolbar: tone(.42), toolbar_text: [245, 243, 250], toolbar_button_icon: accent,
+    tab_text: [245, 243, 250], tab_background_text: accent, tab_background_text_inactive: [190, 186, 200], background_tab: tone(.7), background_tab_inactive: tone(.48),
+    omnibox_background: tone(.55), omnibox_text: [250, 248, 252], bookmark_text: [245, 243, 250], button_background: tone(.78), ntp_background: tone(.35), ntp_text: [250, 248, 252], ntp_link: accent, ntp_header: accent
+  } } };
+}
+async function exportBrowserTheme() {
+  const status = document.querySelector("#browser-theme-status");
+  try {
+    let palette = toRgb(settings.colors.accent);
+    const source = previewUrl || (settings.wallpaper.enabled ? storedUrl : null);
+    if (source) {
+      const image = new Image(); image.src = source; await image.decode(); palette.splice(0, 3, ...dominantWallpaperColor(image));
+    }
+    const manifest = JSON.stringify(makeBrowserTheme(palette), null, 2);
+    const bytes = new TextEncoder().encode(manifest);
+    const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    let crc = 0xffffffff; for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
+    const filename = new TextEncoder().encode("manifest.json");
+    const header = new Uint8Array(30 + filename.length + bytes.length); const view = new DataView(header.buffer);
+    view.setUint32(0, 0x04034b50, true); view.setUint16(4, 20, true); view.setUint32(14, crc, true); view.setUint32(18, bytes.length, true); view.setUint32(22, bytes.length, true); view.setUint16(26, filename.length, true);
+    header.set(filename, 30); header.set(bytes, 30 + filename.length);
+    const central = new Uint8Array(46 + filename.length); const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true); centralView.setUint16(4, 20, true); centralView.setUint16(6, 20, true); centralView.setUint32(16, crc, true); centralView.setUint32(20, bytes.length, true); centralView.setUint32(24, bytes.length, true); centralView.setUint16(28, filename.length, true); central.set(filename, 46);
+    const end = new Uint8Array(22); const endView = new DataView(end.buffer); endView.setUint32(0, 0x06054b50, true); endView.setUint16(8, 1, true); endView.setUint16(10, 1, true); endView.setUint32(12, central.length, true); endView.setUint32(16, header.length, true);
+    const blob = new Blob([header, central, end], { type: "application/zip" });
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "orbita-browser-theme.zip"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    status.textContent = "Tema ZIP baixado. Extraia o arquivo e carregue a pasta extraída em brave://extensions ou chrome://extensions com o modo de desenvolvedor ativo.";
+  } catch (error) { console.error("Órbita: falha ao gerar tema do navegador.", error); status.textContent = "Não foi possível ler a imagem para gerar o tema."; }
+}
 function announce(message) { saveStatus.textContent = message; }
 function setWallpaperBusy(busy) {
   wallpaperBusy = busy;
@@ -370,6 +424,7 @@ export async function initializeAppearance() {
     console.error("Órbita: usando aparência padrão após falha ao ler preferências.", error);
   }
   syncFields();
+  document.querySelector("#export-browser-theme").addEventListener("click", () => void exportBrowserTheme());
   apply();
   // Wallpaper storage is secondary to the new-tab interface; restore it in the background.
   void restoreWallpaper();

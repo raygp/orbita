@@ -37,6 +37,7 @@
 - Uses browser-provided favicons and supports HTTP, HTTPS, FTP, and file links.
 - Includes Google, Bing, and DuckDuckGo as configurable search providers.
 - Stores and displays the original wallpaper locally without re-encoding it; offers layout, color, opacity, and blur controls.
+- Generates a local ZIP browser theme with colors sampled from the selected wallpaper; extract it and load the folder in Brave/Chromium developer mode.
 - Supports English by default and Brazilian Portuguese in **Settings → General → Language**.
 - Organizes settings into Appearance (wallpaper, layout, colors), Components (categories, search, bookmarks), and General, with a fixed neutral dark settings panel.
 - Exports and imports preferences, language, and the original wallpaper through validated local files.
@@ -146,6 +147,7 @@ O Órbita é um projeto em estágio inicial e com manutenção ativa. A versão 
 - Usa inglês por padrão e oferece português do Brasil em **Configurações → Geral → Idioma**.
 - Organiza as configurações em Aparência (papel de parede, layout e cores), Componentes (categorias, pesquisa e favoritos) e Geral, com painel dark neutro fixo.
 - Exporta e importa preferências, idioma e o wallpaper original por arquivos locais validados.
+- Gera um tema local do navegador em ZIP com cores amostradas do wallpaper; extraia e carregue a pasta no modo de desenvolvedor do Brave/Chromium.
 - Usa JavaScript, HTML, CSS e Manifest V3 nativos, sem telemetria ou serviços remotos obrigatórios.
 
 ## Instalação
