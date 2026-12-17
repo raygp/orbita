@@ -30,6 +30,16 @@ function syncFields() {
     const value = getPath(field.dataset.setting);
     if (field.type === "checkbox") field.checked = Boolean(value);
     else field.value = String(value ?? "");
+    if (field.type === "color") {
+      let swatchValue = field.parentElement.querySelector(`[data-color-value="${field.dataset.setting}"]`);
+      if (!swatchValue) {
+        swatchValue = document.createElement("output");
+        swatchValue.dataset.colorValue = field.dataset.setting;
+        swatchValue.className = "color-value";
+        field.insertAdjacentElement("afterend", swatchValue);
+      }
+      swatchValue.textContent = String(value ?? "").toUpperCase();
+    }
   }
   for (const output of document.querySelectorAll("[data-output]")) {
     const path = output.dataset.output;
